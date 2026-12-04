@@ -47,6 +47,7 @@ Sibling repos sit next to this one (`../lastGLANCE` is the closest model: same s
 ## Verifying
 
 - `npm run lint` (zero warnings allowed), `npm test` (unit), `npx tsc -b` (types), `npm run build` (includes the service worker). CI runs all four and builds the Docker image.
+- `npm run audit` (CI runs it before the others): `npm audit` over the app's and the Stream Deck plugin's lockfiles, failing on any advisory not yet fixed or triaged in `scripts/audit-check.mjs` (copied from dayGLANCE's). Fix in range or with an `overrides` entry first; an ACK entry needs a reason and a review date.
 - Component files export components only (the fast-refresh lint rule). Helpers live beside them: `components/kit.ts`, `components/useEventActions.ts`, `state/data.ts`.
 - `npm run test:e2e` for anything touching sync, the roster or intents. It needs the dev server and a local vault; the header of `e2e/vault-sync.mjs` has the one-liner that starts one from `../glance-vault` with `thingglance` allowed.
 - Android: `./build-android.sh --webview-debug`, install on an emulator, then `node scripts/android-check.mjs emulator-5554` for anything touching the shell seams, the keystore, links or the back button (`docs/android.md`). It needs the dev server and a local vault, like `test:e2e`. **Always pass `-s emulator-5554` to `adb`**: a real phone is often plugged into this machine too, and the check wipes the app's data.

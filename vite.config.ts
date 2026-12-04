@@ -7,6 +7,14 @@ import { readFileSync } from 'fs'
 const { version } = JSON.parse(readFileSync('./package.json', 'utf-8'))
 const buildTime = new Date().toISOString()
 
+// Workbox precaches no file larger than this (its own default, written out
+// here), and a chunk over it silently drops out of the offline copy. That,
+// not Vite's generic 500 kB download hint, is the size that matters for this
+// app: the bundle is precached by the service worker and loaded from disk in
+// the native and desktop shells. So the chunk-size warning fires at the same
+// line (Vite counts it in units of 1000 bytes).
+const PRECACHE_MAX_BYTES = 2 * 1024 * 1024
+
 // `--mode electron` is reserved for the desktop renderer (same convention as
 // lastGLANCE): the same bundle with no PWA, because a desktop shell must never
 // register the service worker.
@@ -20,6 +28,7 @@ export default defineConfig(({ mode }) => ({
   },
   server: { port: 5190, strictPort: true },
   preview: { port: 5191, strictPort: true },
+  build: { chunkSizeWarningLimit: PRECACHE_MAX_BYTES / 1000 },
   plugins: [
     react(),
     mode !== 'electron' && VitePWA({
@@ -29,6 +38,7 @@ export default defineConfig(({ mode }) => ({
       manifest: false,
       includeAssets: ['favicon.ico', 'favicon/*.png', 'icons/*.png', 'icons/*.svg'],
       workbox: {
+        maximumFileSizeToCacheInBytes: PRECACHE_MAX_BYTES,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         // Latin fonts only in the precache; other scripts load on demand.
         globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*'],

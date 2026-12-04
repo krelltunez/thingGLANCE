@@ -25,23 +25,12 @@
 import { spawnSync } from 'node:child_process';
 
 const ACK = {
-  // Published 2026-11-28 to 2026-12-01, all build-only, and each fixed only a
-  // major above what its parents depend on (dayGLANCE accepts the same ones).
-  'GHSA-3g3m-2fjr-6pw4': {
-    disposition: 'accept', pkg: 'glob (via electron-builder: @electron/asar, rimraf; vite-plugin-pwa: workbox-build)',
-    reason: 'An aborted glob can keep walking the filesystem after its timeout. Only the desktop packager and the PWA build glob, over our own build output on the build machine, never outside patterns. Fixed in 13.0.7 and 14.0.2, majors above the 7 and 11 their parents depend on.',
-    review: '2026-12-31',
-  },
-  'GHSA-g3hv-75wg-m249': {
-    disposition: 'accept', pkg: 'minimatch (via eslint, typescript-eslint, electron-builder, workbox-build glob)',
-    reason: 'Some patterns expand into a costly number of glob parts. Only eslint and the build tools match, against our own config and file globs on a dev or build machine, never outside input. Fixed in 11.0.1, a major above the 3, 5, 9 and 10 their parents depend on.',
-    review: '2026-12-31',
-  },
-  'GHSA-c859-jr93-m5j4': {
-    disposition: 'accept', pkg: 'minimatch (via electron-builder: app-builder-lib, @electron/universal; workbox-build glob)',
-    reason: 'minimatch.escape() output can match more or less than the literal it escaped. Only the linters and build tools match, against our own file globs on a dev or build machine; nothing escapes outside input. Affects 7.4.0 to 11.0.7: the 9 and 10 their parents depend on have no fix; 11.0.8 is a major above.',
-    review: '2026-12-31',
-  },
+  // The glob and minimatch advisories of 2026-11-28 to 2026-12-01
+  // (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) are FIXED by
+  // package.json overrides: glob ^14.0.6 under workbox-build and minimatch
+  // ^11.0.10 in place of minimatch 9 and 10. Verified: the precache list, the
+  // app.asar file list and eslint's findings are the same before and after.
+  //
   // tar: nineteen advisories published 2026-12-01 to 2026-12-03 (link escapes
   // from the extraction directory, PAX header parsing, memory and CPU
   // exhaustion, a deadlocking or crashing extract). Every 7.x is affected and

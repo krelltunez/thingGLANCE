@@ -102,6 +102,11 @@
     ]
   },
   "overrides": {
-    "@hono/node-server": ">=2.1.6"
+    "@hono/node-server": ">=2.1.6",
+    "minimatch@9": "^11.0.10",
+    "minimatch@10": "^11.0.10",
+    "workbox-build": {
+      "glob": "^14.0.6"
+    }
   }
 }

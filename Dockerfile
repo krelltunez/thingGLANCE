@@ -11,7 +11,7 @@
 # each foreign platform, which is slow and has been known to hang.
 FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
-COPY package*.json .npmrc ./
+COPY package*.json ./
 # The desktop shell's Electron binary is a dev dependency this image never
 # runs: skip its download.
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1

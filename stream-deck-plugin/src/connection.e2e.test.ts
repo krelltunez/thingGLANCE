@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import net from 'node:net';
+import type { AddressInfo } from 'node:net';
 import WebSocket from 'ws';
 import { createConnection, type SocketLike } from './connection';
 import { queueKey, waitingKey } from './keys';
@@ -23,19 +23,11 @@ const payload = parseTrayPayload(JSON.stringify({
   labels: { verdicts: {} }, canSend: false,
 }))!;
 
-function freePort(): Promise<number> {
-  return new Promise((resolve) => {
-    const probe = net.createServer();
-    probe.listen(0, '127.0.0.1', () => { const { port } = probe.address() as net.AddressInfo; probe.close(() => resolve(port)); });
-  });
-}
-
 let server: StreamDeckServer | null = null;
 afterEach(async () => { await new Promise<void>((r) => (server ? server.close(() => r()) : r())); server = null; });
 
 describe('the plugin and the app together', () => {
   it('connects, draws the app\'s queue, and a press comes back answered once', async () => {
-    const port = await freePort();
     const decided = new Map<string, number>();
     const opened: (string | null)[] = [];
     const onCommand = vi.fn((cmd: { type: string; key?: string; target?: string | null }) => {
@@ -51,8 +43,9 @@ describe('the plugin and the app together', () => {
       opened.push(link);
       return { ok: true as const };
     });
-    server = startStreamDeckServer({ port, getState: () => deckState(payload, { decided, sent: new Map() }, Date.now()), onCommand });
+    server = startStreamDeckServer({ port: 0, getState: () => deckState(payload, { decided, sent: new Map() }, Date.now()), onCommand });
     await new Promise<void>((r) => server!.wss.once('listening', () => r()));
+    const { port } = server.wss.address() as AddressInfo;
 
     const conn = createConnection({ url: `ws://127.0.0.1:${port}`, open: (url) => new WebSocket(url) as unknown as SocketLike });
     conn.start();

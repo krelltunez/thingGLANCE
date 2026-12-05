@@ -96,7 +96,7 @@ async function settle(): Promise<DeviceIdentity> {
 // Whoever held the device the storage came from holds this one. Kept apart
 // from the id change so that a launch cut short between the two still does it.
 async function carryMember(): Promise<void> {
-  let from: string | null = null
+  let from: string | null
   try { from = localStorage.getItem(CAME_FROM_KEY) } catch { return }
   if (!from) return
   await inheritDeviceLink(from)

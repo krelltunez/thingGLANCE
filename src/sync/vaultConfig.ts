@@ -106,7 +106,7 @@ export const vaultAccountTag = (c: Pick<VaultConfig, 'vaultUrl' | 'accountId'> |
 export function settleStreamOwner(): boolean {
   const tag = vaultAccountTag()
   if (!tag) return false
-  let owner: string | null = null
+  let owner: string | null
   try { owner = localStorage.getItem(STREAM_OWNER_KEY) } catch { return false }
   const stale = owner !== null && owner !== tag
   if (stale) resetVaultSyncState()

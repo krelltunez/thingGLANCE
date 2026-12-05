@@ -23,7 +23,10 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // eslint-plugin-react-hooks@5's recommended set. @7's adds the React
+      // Compiler rules, which this codebase has not been written against.
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       // Destructuring a row to drop fields (`const { sample, ...rest } = row`)
       // is how local-only fields are kept off the wire.

@@ -1,6 +1,6 @@
 {
   "name": "thingglance-streamdeck",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "thingGLANCE for Stream Deck: what is waiting on a decision, on your keys. Talks to the thingGLANCE desktop app on this computer.",
   "type": "module",

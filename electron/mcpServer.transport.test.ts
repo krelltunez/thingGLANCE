@@ -61,6 +61,26 @@ function freePort(): Promise<number> {
   });
 }
 
+/**
+ * Starts the listener on a port the OS just handed out. It refuses port 0 by
+ * design (one fixed port, never scanned), so the port is probed first, and
+ * another test can take it before the listener binds. That is a bind error,
+ * not a hang: try again on a fresh port, and fail loudly on anything else.
+ */
+async function listenOnFreePort(listen: (port: number) => http.Server | null): Promise<{ port: number; server: http.Server }> {
+  for (let attempt = 1; ; attempt++) {
+    const port = await freePort();
+    const server = listen(port);
+    if (!server) throw new Error('the listener refused to start');
+    const failure = await new Promise<NodeJS.ErrnoException | null>((resolve) => {
+      server.once('listening', () => resolve(null));
+      server.once('error', resolve);
+    });
+    if (!failure) return { port, server };
+    if (failure.code !== 'EADDRINUSE' || attempt >= 5) throw failure;
+  }
+}
+
 interface Harness {
   url: string;
   journal: ReturnType<typeof createJournal>;
@@ -72,19 +92,16 @@ const open: Harness[] = [];
 afterEach(async () => { await Promise.all(open.splice(0).map((h) => h.close())); });
 
 async function start(bridge: HostBridge, opts: { writes?: boolean; token?: string | (() => string) } = {}): Promise<Harness> {
-  const port = await freePort();
   const quiet = () => {};
   const journal = createJournal();
-  const server: http.Server | null = startMcpServer({
+  const { port, server } = await listenOnFreePort((p) => startMcpServer({
     token: opts.token ?? TOKEN,
-    portOverride: port,
+    portOverride: p,
     readDeps: { bridge, now: () => NOW, timeZone: () => TZ },
     writeDeps: { bridge, gate: createWriteGate(), store: createIdempotencyStore(), token: () => TOKEN, includeWrites: () => opts.writes ?? true, onWritesDisabled: () => {}, journal },
     log: quiet,
     logError: quiet,
-  });
-  if (!server) throw new Error('the listener refused to start');
-  await new Promise<void>((resolve) => server.once('listening', () => resolve()));
+  }));
   const url = `http://127.0.0.1:${port}${MCP_ENDPOINT_PATH}`;
   const clients: Client[] = [];
   const h: Harness = {

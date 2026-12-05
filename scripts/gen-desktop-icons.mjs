@@ -6,9 +6,10 @@
 //                 rounded square, centered on a transparent canvas with a soft
 //                 shadow. A full-bleed square, as a phone uses, reads oversized
 //                 and unrounded in the Dock next to every other Mac app.
-//   icon.png      1024px, icon.svg as is (its own ~18% rounding), for Windows
-//                 and Linux, where electron-builder derives the .ico and the
-//                 hicolor PNG set from it.
+//   icon.png      1024px, icon.svg as is (its own ~18% rounding), for
+//                 Windows, where electron-builder derives the .ico from it.
+//   icons/        icon.png at each size a Linux desktop looks an icon up at
+//                 (16x16.png to 512x512.png).
 //   tray/         the tray icon: the mark alone, the lifespan ring with three
 //                 quarters of its life left around the thing in the middle.
 //                 trayTemplate.png and @2x for the macOS menu bar (black and
@@ -53,6 +54,19 @@ const macSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS}" height
 await sharp(Buffer.from(macSvg)).png().toFile(path.join(outDir, 'icon-mac.png'))
 await sharp(Buffer.from(icon), { density: 72 * (CANVAS / 512) }).resize(CANVAS, CANVAS).png().toFile(path.join(outDir, 'icon.png'))
 
+// Linux: one PNG for each size the hicolor icon theme has a folder for.
+// electron-builder installs a PNG as it is, under hicolor/<its size>/apps, and
+// derives nothing: given only the 1024px icon.png it shipped hicolor/1024x1024,
+// a folder the theme's index does not list, so no menu, dock or window found an
+// icon. The folder is wiped first, so a size dropped here does not linger.
+const LINUX_SIZES = [16, 24, 32, 48, 64, 128, 256, 512]
+const linuxDir = path.join(outDir, 'icons')
+fs.rmSync(linuxDir, { recursive: true, force: true })
+fs.mkdirSync(linuxDir)
+for (const size of LINUX_SIZES) {
+  await sharp(path.join(outDir, 'icon.png')).resize(size, size).png().toFile(path.join(linuxDir, `${size}x${size}.png`))
+}
+
 // The tray mark, in a 22pt image: the ring with a quarter of it spent, and the
 // thing in the middle. `scale` is 1 or 2. The template is black and alpha
 // only. The colour version sits on the icon's dark ground, in a rounded
@@ -81,4 +95,4 @@ for (const [scale, suffix] of [[1, ''], [2, '@2x']]) {
     .png().toFile(path.join(trayDir, `tray${suffix}.png`))
 }
 
-console.log('wrote electron/resources/icon-mac.png, icon.png and tray/')
+console.log('wrote electron/resources/icon-mac.png, icon.png, icons/ and tray/')

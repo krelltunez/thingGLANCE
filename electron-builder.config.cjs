@@ -173,6 +173,12 @@ module.exports = {
     category: 'Office',
     description: "Know what's next for your things: warranties, subscriptions, support windows and the right moment to upgrade.",
     icon: 'electron/resources/icon.png',
+    // Names the installed .desktop file for desktopName (package.json,
+    // thingglance.desktop) and writes the same name as StartupWMClass, which is what
+    // Electron gives the running window as its X11 class and Wayland app_id.
+    // Without it StartupWMClass was the productName, which differs in case, so
+    // a desktop could not tie the window to its menu entry.
+    syncDesktopName: true,
     desktop: {
       entry: {
         Keywords: 'warranty;subscriptions;renewals;devices;household;tracker;',

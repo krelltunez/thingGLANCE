@@ -1,5 +1,6 @@
 {
   "name": "thingglance",
+  "desktopName": "thingglance.desktop",
   "private": true,
   "license": "MIT",
   "version": "1.0.0",

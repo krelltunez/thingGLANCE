@@ -1,7 +1,7 @@
 import { SingletonAction, type WillAppearEvent, type WillDisappearEvent } from '@elgato/streamdeck';
 import type { JsonObject } from '@elgato/utils';
 import type { DeckState } from '../../../electron/deckProtocol';
-import { connection, guard } from '../shared';
+import { connection, forgetSent, guard } from '../shared';
 
 // An action that redraws every visible key on each state from the app, and on
 // a tick (a minute: a countdown turns at midnight with the app untouched). It listens only while at least one of its keys is visible.
@@ -18,6 +18,9 @@ export abstract class StateAction<T extends JsonObject = JsonObject> extends Sin
 
   override onWillAppear(ev: WillAppearEvent<T>): void {
     this.visible.add(ev.action.id);
+    // A key that appears (a page or profile switched to it) shows the manifest's
+    // image until it is drawn, whatever it was last sent.
+    forgetSent(ev.action.id);
     if (!this.unsubscribe) {
       this.unsubscribe = connection.onState((s) => {
         this.state = s;
@@ -30,6 +33,7 @@ export abstract class StateAction<T extends JsonObject = JsonObject> extends Sin
 
   override onWillDisappear(ev: WillDisappearEvent<T>): void {
     this.visible.delete(ev.action.id);
+    forgetSent(ev.action.id);
     if (this.visible.size === 0) {
       this.unsubscribe?.();
       this.unsubscribe = null;

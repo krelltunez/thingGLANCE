@@ -17,6 +17,7 @@ export type Modal =
   | { type: 'settings'; section?: SettingsSection }
   | { type: 'passphrase' }
   | { type: 'palette'; query?: string }
+  | { type: 'shortcuts' }
   | null
 
 export interface UI {

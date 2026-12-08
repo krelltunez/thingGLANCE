@@ -26,7 +26,8 @@ import { ThingDetail } from '@/components/ThingDetail'
 import { ThingForm } from '@/components/ThingForm'
 import { CoverageForm, SubscriptionForm } from '@/components/PlanForms'
 import { Settings } from '@/components/Settings'
-import { CommandPalette, PassphraseModal, Welcome } from '@/components/Overlays'
+import { CommandPalette, PassphraseModal, ShortcutsSheet, Welcome } from '@/components/Overlays'
+import { useShortcuts } from '@/components/useShortcuts'
 import { markWelcomed, needsWelcome } from '@/state/welcome'
 import { Toasts, Wordmark } from '@/components/ui'
 import { UpdateNotice } from '@/components/UpdateNotice'
@@ -150,7 +151,8 @@ function AddMenu({ onOpen, variant }: { onOpen: (m: Modal) => void; variant: 'he
   )
 }
 
-function Shell({ ui }: { ui: UI }) {
+// `covered`: the first-run welcome is over it.
+function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
   const { t } = useTranslation()
   const d = useData()
   const { view, setView, modal, open } = ui
@@ -158,6 +160,8 @@ function Shell({ ui }: { ui: UI }) {
   useEffect(() => { setBadge(d.queue.length) }, [d.queue.length])
   // Every link, however it arrived, is acted on in one place.
   useLinks(ui, d)
+  // The keyboard: the Stream Deck's actions on keys (core/shortcuts.ts).
+  useShortcuts(covered)
 
   // The old Mine / Everyone switch becomes the member filter: a device that
   // was on "Mine" stays on its own member.
@@ -234,6 +238,7 @@ function Shell({ ui }: { ui: UI }) {
       {modal?.type === 'settings' && <Settings key={`settings-${modal.section ?? 'general'}`} section={modal.section} />}
       {modal?.type === 'passphrase' && <PassphraseModal />}
       {modal?.type === 'palette' && <CommandPalette initialQuery={modal.query} />}
+      {modal?.type === 'shortcuts' && <ShortcutsSheet />}
       <Toasts />
       <UpdateNotice />
     </div>
@@ -324,23 +329,10 @@ export default function App() {
     if (sync.phase === 'locked' && !asked.current && !welcome) { asked.current = true; setModal({ type: 'passphrase' }) }
   }, [sync.phase, welcome])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '')
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setModal((m) => (m?.type === 'palette' ? null : { type: 'palette' })); return }
-      if (typing || e.metaKey || e.ctrlKey || e.altKey || modal) return
-      if (e.key === '/') { e.preventDefault(); setModal({ type: 'palette' }) }
-      else if (e.key === 'n') { e.preventDefault(); setModal({ type: 'thing' }) }
-      else if (e.key >= '1' && e.key <= '4' && !thingId) setView(VIEWS[Number(e.key) - 1].id)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [modal, thingId, setView])
-
   return (
     <DataProvider>
       <UIContext.Provider value={ui}>
-        <Shell ui={ui} />
+        <Shell ui={ui} covered={welcome} />
         {welcome && <Welcome onDone={() => setWelcome(false)} />}
       </UIContext.Provider>
     </DataProvider>

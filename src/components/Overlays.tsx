@@ -1,13 +1,15 @@
-// Passphrase prompt, command palette and first-run welcome.
+// Passphrase prompt, command palette, keyboard shortcuts and first-run welcome.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
-  ArrowRight, Cloud, CornerDownLeft, LayoutDashboard, Lock, LoaderCircle, Moon, Package, Plus, RefreshCw,
+  ArrowRight, Cloud, CornerDownLeft, Keyboard, LayoutDashboard, Lock, LoaderCircle, Moon, Package, Plus, RefreshCw,
   Repeat, Search, Settings as SettingsIcon, ShieldCheck, Sparkles, Telescope, type LucideIcon,
 } from 'lucide-react'
 import { cycleShort, money } from '@/core/money'
+import { SHORTCUT_SHEET } from '@/core/shortcuts'
 import { loadSamples } from '@/db/demo'
+import { searchShortcutHint } from '@/native/shortcutHint'
 import { submitPassphrase, syncNow } from '@/sync/manager'
 import { useData } from '@/state/data'
 import { useSync } from '@/state/sync'
@@ -88,6 +90,7 @@ export function CommandPalette({ initialQuery = '' }: { initialQuery?: string })
       { id: 'theme', group: 'actions', label: t('overlays.palette.switchTheme'), icon: Moon, run: go(() => updateSettings({ theme: document.documentElement.classList.contains('dark') ? 'light' : 'dark' })) },
       { id: 'settings', group: 'actions', label: t('overlays.palette.settings'), icon: SettingsIcon, run: () => ui.open({ type: 'settings' }) },
       { id: 'vault', group: 'actions', label: t('overlays.palette.vaultSettings'), icon: Cloud, run: () => ui.open({ type: 'settings', section: 'vault' }) },
+      { id: 'shortcuts', group: 'actions', label: t('overlays.palette.shortcuts'), icon: Keyboard, run: () => ui.open({ type: 'shortcuts' }) },
     ]
     const things: Command[] = d.visibleThings.map((thing) => ({
       id: `t-${thing.id}`, group: 'things', label: thing.name, hint: [thing.brand, thing.model].filter(Boolean).join(' · '), icon: categoryIcon(thing.category),
@@ -148,6 +151,41 @@ export function CommandPalette({ initialQuery = '' }: { initialQuery?: string })
         </div>
       </div>
     </div>
+  )
+}
+
+// What the keys do (core/shortcuts.ts), opened with ? or from the palette and
+// Settings. Shown at every width: a phone can have a keyboard.
+export function ShortcutsSheet() {
+  const { t } = useTranslation()
+  const ui = useUI()
+  const keyName = (k: string) => (k === 'mod-k' ? searchShortcutHint(navigator.userAgent) : k)
+  return (
+    <Sheet title={t('shortcuts.title')} subtitle={t('shortcuts.subtitle')} onClose={ui.close} width="max-w-md">
+      <div className="space-y-5">
+        {SHORTCUT_SHEET.map(({ group, rows }) => (
+          <section key={group}>
+            <p className="label">{t(`shortcuts.group.${group}`)}</p>
+            {group === 'dates' && <p className="mt-1 text-xs leading-relaxed text-faint">{t('shortcuts.datesHint')}</p>}
+            <div className="mt-1 divide-y divide-line/10">
+              {rows.map((r) => (
+                <div key={r.id} className="flex items-center justify-between gap-4 py-2">
+                  <span className="text-sm text-ink">{t(`shortcuts.row.${r.id}`)}</span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {r.keys.map((k, i) => (
+                      <Fragment key={k}>
+                        {i > 0 && <span className="text-xs text-faint">{t('shortcuts.or')}</span>}
+                        <kbd className="num min-w-6 rounded border border-line/15 bg-bg/50 px-1.5 py-0.5 text-center text-xs text-dim">{keyName(k)}</kbd>
+                      </Fragment>
+                    ))}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </Sheet>
   )
 }
 

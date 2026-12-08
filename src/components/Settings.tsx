@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Trans, useTranslation } from 'react-i18next'
 import {
-  Cloud, Copy, Database, Download, ExternalLink, Info, KeyRound, LayoutGrid, LoaderCircle, Lock, MonitorCog, Moon, Network, Palette, PanelTop, Pencil,
+  Cloud, Copy, Database, Download, ExternalLink, Info, Keyboard, KeyRound, LayoutGrid, LoaderCircle, Lock, MonitorCog, Moon, Network, Palette, PanelTop, Pencil,
   RefreshCw, Send, Sun, Trash2, Unplug, Upload, Users, Zap,
 } from 'lucide-react'
 import { DAY, fmtDay, fmtMoment } from '@/core/dates'
@@ -791,6 +791,7 @@ function LinkRow({ href, children }: { href: string; children: ReactNode }) {
 
 function About() {
   const { t } = useTranslation()
+  const ui = useUI()
   // The record that the app was bought, when a store build has made one. Not
   // household data: it says nothing about anyone, so it is read as it is.
   const owned = useLiveQuery(() => db.owned.toArray(), [])
@@ -804,6 +805,9 @@ function About() {
         {/* A store this build has not heard of is shown by its code. */}
         {first && <p className="mt-1 text-xs text-faint">{t('settings.about.owned', { store: first.store === 'play' ? t('settings.about.store.play') : first.store === 'mas' ? t('settings.about.store.mas') : first.store, when: fmtDay(dayjs(first.since).format(DAY)) })}</p>}
       </div>
+      <Block title={t('settings.about.keyboard')} hint={t('settings.about.keyboardHint')}>
+        <button type="button" className="btn" onClick={() => ui.open({ type: 'shortcuts' })}><Keyboard size={15} /> {t('settings.about.shortcuts')}</button>
+      </Block>
       <Block title={t('settings.about.contact')}>
         <LinkRow href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</LinkRow>
         <LinkRow href={ISSUES_URL}>{t('settings.about.reportIssue')}</LinkRow>

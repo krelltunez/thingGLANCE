@@ -596,6 +596,7 @@
       "switchTheme": "Switch light / dark",
       "settings": "Settings",
       "vaultSettings": "GLANCEvault settings",
+      "shortcuts": "Keyboard shortcuts",
       "placeholder": "Search things and plans, or run a command…",
       "nothing": "Nothing matches “{{q}}”."
     },
@@ -617,6 +618,31 @@
       "addFirst": "Add my first thing",
       "alreadySync": "I already sync with GLANCEvault",
       "footnote": "Not a home inventory. No serial-number spreadsheets, no receipts to scan. Just the dates that matter and what they cost. Everything stays on this device unless you connect GLANCEvault."
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "subtitle": "Keys do nothing while you type in a field.",
+    "or": "or",
+    "group": {
+      "dates": "Dates",
+      "pages": "Pages",
+      "actions": "Actions"
+    },
+    "datesHint": "On the Glance and the Horizon. Done works on a date that needs a decision, and can be undone.",
+    "row": {
+      "next": "Next date",
+      "previous": "Previous date",
+      "open": "Open the selected date",
+      "done": "Done with the selected date",
+      "glance": "Glance: what needs a decision",
+      "horizon": "Horizon: what is coming up",
+      "things": "Things",
+      "plans": "Plans: what they will charge",
+      "add": "Add a thing",
+      "search": "Find a thing or a plan",
+      "help": "This list",
+      "close": "Close what is on top"
     }
   },
   "glance": {
@@ -1024,6 +1050,9 @@
       "tagline": "Know what is next for your things.",
       "version": "v{{version}} · built {{when}}",
       "owned": "Bought on {{store}} · {{when}}",
+      "keyboard": "Keyboard",
+      "keyboardHint": "They work at every screen size, on a phone with a keyboard too.",
+      "shortcuts": "Keyboard shortcuts",
       "contact": "Contact and issues",
       "reportIssue": "Report an issue on GitHub",
       "legal": "Legal",

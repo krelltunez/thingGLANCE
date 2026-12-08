@@ -4,7 +4,7 @@
 
 thingGLANCE is the fourth GLANCE app (dayGLANCE is orange, lastGLANCE green, lifeGLANCE purple, this one sky blue). It is **not** a home inventory. It tracks the handful of things you own that carry dates: when the warranty lapses, when a plan renews, when security updates stop, and when you said you would replace it.
 
-> Status: v1.0, in testing on Google Play. Web app + PWA, an Android app with widgets, reminders, Quick Settings tiles, Tasker actions and a page in GLANCElauncher ([docs/android.md](docs/android.md)), a desktop app for macOS, Windows and Linux with a tray popup and reminders ([docs/desktop.md](docs/desktop.md)), and an iPhone and iPad app with widgets, reminders, Siri shortcuts and a share target ([docs/ios.md](docs/ios.md)).
+> Status: v1.0.0 is approved on Google Play and goes out by December 18, 2026. The App Store is still reviewing it. Web app + PWA, an Android app with widgets, reminders, Quick Settings tiles, Tasker actions and a page in GLANCElauncher ([docs/android.md](docs/android.md)), a desktop app for macOS, Windows and Linux with a tray popup, reminders, an MCP server and a Stream Deck plugin ([docs/desktop.md](docs/desktop.md)), and an iPhone and iPad app with widgets, reminders, Siri shortcuts and a share target ([docs/ios.md](docs/ios.md)). Keyboard shortcuts everywhere, a phone with a keyboard included.
 
 ## What it does
 
@@ -22,21 +22,34 @@ Ideas that are in and worth a look:
 - **Upgrade fund.** "Set aside $X a month and every replacement is paid for the day it is due": each thing's price spread over the months it has left.
 - **Cost of ownership.** Per day so far, and per day if you keep it as long as planned. Retired things keep their final number (minus what you sold them for).
 - **T-minus notation.** `T-12d` before a date, `T+19d` after it.
-- **Command palette** (`⌘K` or `/`), `n` for a new thing, `1`–`4` to switch screens.
+- **Keyboard shortcuts** at any screen size, a phone with a keyboard included: `J` / `K` to step through the dates, `X` to mark one done, `Enter` to open it, `N` to add a thing, `/` or `⌘K` to search, `1` to `4` for the pages, `?` for the list. They are the Stream Deck's actions on keys, and they keep out of the way while you type ([docs/keyboard.md](docs/keyboard.md)).
 - **Sample data** that is always relative to today, never syncs, and becomes real the moment you edit it.
 
 ## Run it
 
 ```bash
-npm install
+npm ci
+npm ci --prefix stream-deck-plugin  # the plugin is a package of its own; npm test runs its tests too
 npm run dev        # http://localhost:5190
-npm run lint
-npm test           # unit tests for the date, cost, lookup and live-sync logic
-npm run build      # type-check + production build + service worker
+npm run lint       # zero warnings allowed
+npm test           # unit tests, the app's and the Stream Deck plugin's
+npx tsc -b         # type-check
+npm run build      # production build + service worker
+npm run audit      # npm audit over both lockfiles, against the triaged list (CI runs it)
+npm run audit:deprecated  # deprecated package versions, the same way
+npm run test:e2e   # two browsers against a real vault (see End-to-end test below)
 npm run gen:icons  # re-render the PWA icons from public/icons/*.svg
-./build-android.sh # a debug APK (needs JDK 21 and the Android SDK; see docs/android.md)
-npm run dev:electron    # the desktop app, with hot reload
+```
+
+The other builds, each with its own doc:
+
+```bash
+./build-android.sh      # a debug APK (needs JDK 21 and the Android SDK; see docs/android.md)
+npm run build:ios       # build and sync into ios/, then open it in Xcode (needs a Mac; see docs/ios.md)
+npm run test:ios        # the Swift package the iPhone app and its widgets share
+npm run dev:electron    # the desktop app, with hot reload, on port 5193
 npm run build:electron  # its installers for this OS, in dist-app/ (see docs/desktop.md)
+npm run build --prefix stream-deck-plugin  # the Stream Deck plugin (see docs/stream-deck.md)
 ```
 
 ## The desktop app
@@ -49,7 +62,7 @@ The same app in a window of its own, on macOS, Windows and Linux.
 - **`thingglance://` links** open the app at a thing, a plan or a view.
 - **Your vault token and key are kept in the system's keystore** (the macOS Keychain, Windows DPAPI, the Linux secret service).
 - **An MCP server for an AI assistant**, off until you turn it on in Settings, Integrations: "what should I cancel?", "what is out of support?", "I just bought a Pixel 9, add it". It listens on this computer only, changes need a second switch, nothing can be deleted, and every change can be undone ([docs/mcp.md](docs/mcp.md)).
-- **A Stream Deck plugin**: the dates waiting on a decision on your keys, marked done with a hold, plus keys for what is coming up, your plan charges and any one thing ([docs/stream-deck.md](docs/stream-deck.md)). The packed plugin is attached to each release.
+- **A Stream Deck plugin**, off until you turn it on in Settings, Integrations. Keys for the dates waiting on a decision (tap for the next, hold to mark it done), how many are waiting, what is coming up, your plan charges for the next 30 days, any one thing, and adding a thing. On a Stream Deck + the queue and what is coming up go on a dial. It listens on this computer only ([docs/stream-deck.md](docs/stream-deck.md)). The packed plugin is attached to each release.
 
 The direct downloads are on the [releases page](https://github.com/krelltunez/thingGLANCE/releases). There is no auto-update: the app says when a newer release is out. On Linux the tray is a menu, and an AppImage handles `thingglance://` links only once it is integrated with the desktop.
 
@@ -80,7 +93,7 @@ Unlike its siblings, thingGLANCE has exactly one sync road: **GLANCEvault**, end
 
 - **Vault app name:** `thingglance`. A self-hosted server must list it in `GLANCEVAULT_ALLOWED_APPS` (it is not in the server's default list yet), and the web app's origin must be in `GLANCEVAULT_ALLOWED_ORIGINS`. The connection test reads `/healthz` and says so plainly if the app is not allowed.
 - **Connect** with a GLANCEvault Pro account key (the app enrolls the device) or a self-hosted URL + account id + device token, same as lastGLANCE.
-- **Entities:** `thing`, `coverage`, `subscription`, `decision`, `device`. Local shape equals sync shape; ids are UUIDs that double as vault entity ids; every entity carries a `kind`.
+- **Entities:** `thing`, `coverage`, `subscription`, `decision`, `device`, `owned` (the record that a store install was bought; nothing reads it to allow or refuse anything). Local shape equals sync shape; ids are UUIDs that double as vault entity ids; every entity carries a `kind`.
 - **Household.** Track things for everyone in the house, whether or not they use the app. The member list is the shared `glance-users` vault app, the same roster the other apps read and write, and it syncs whenever the vault is connected. A thing has an owner (or belongs to the household) and someone who deals with it; a plan has a payer and can cover several things and people. Saying "This is me" on a device makes that member a user. A filter in the header shows one member's things or everyone's, and a thing or plan can be marked private, which hides it on everyone else's devices (it is not separately encrypted). See [docs/household-members.md](docs/household-members.md).
 - **Live updates.** The app holds the vault's `/events` stream open while it is visible and syncs the moment another device writes (on Android a native reader does the holding). Polling (every five minutes, on focus, and three seconds after a local write) keeps running underneath as the backstop.
 - **Intents** go over the vault's `intents` endpoints, always encrypted. thingGLANCE emits `create` (source app `app.thingglance`, `source_entity_id` = the horizon event key) and consumes the `notify` that comes back, so completing the task in dayGLANCE clears the item here on every device. Before each poll it announces what its intents package accepts (an encrypted capability record on the vault, one per device), so senders only use newer fields once every recent thingGLANCE device can read them.
@@ -118,33 +131,40 @@ The allowed origins travel the same road, so the same checks apply to `GLANCEVAU
 src/
   core/        Pure domain logic. No React, no Dexie, no DOM.
                types · dates · money · health (lifecycle, verdict, fund) ·
-               horizon (events, queue) · snapshot
+               horizon (events, queue) · snapshot · reminders · links ·
+               shortcuts
   locales/     One translation.json per language; core/text.ts and i18n.ts read them
   db/          Dexie tables, the one write path (queries.ts), samples, backup
   sync/        Vault config, engine wiring, connect / test, the sync manager
   multiuser/   glance-users roster engine + device-local preferences
-  intents/     Vault transport, key store, emit (create) and receive (notify)
+  intents/     Vault transport, key store, emit (create) and receive (notify),
+               and handleIntent(): the one door for writes from outside
   lookup/      Wikipedia + endoflife.date behind one lookupProduct()
   native/      platform.ts: the single place that knows which shell this is;
                capacitor.ts and desktopShell.ts hand each shell's pieces to the app
   tray/        The desktop tray popup: the same bundle, drawn from the snapshot
+  mcp/         What the desktop's MCP tools read and change, answered by the page
+  headless/    Android's background refresh: the same bundle with no screen
   state/       React glue: live data context, UI context, settings, toasts
   views/       Glance, Horizon, Things, Plans
   components/  Kit (ui.tsx), domain parts, detail drawer, forms, settings
 electron/      The desktop app's main process and preload (docs/desktop.md)
 stream-deck-plugin/  The Stream Deck plugin, a package of its own (docs/stream-deck.md)
 android/       The Android app (docs/android.md)
+ios/           The iPhone and iPad app, its widgets and share extension (docs/ios.md)
 ```
 
-- **Widgets, tray popup, GLANCElauncher, MCP** should read one object: `buildSnapshot()` in [src/core/snapshot.ts](src/core/snapshot.ts). It is plain JSON (counts, burn, the queue, upcoming events, per-thing verdicts) and versioned. Settings → Integrations shows the live one and copies it.
-- **Electron main / MCP server / headless refresh** can import `src/core` and `src/sync` directly: neither touches React. The sync manager is a plain observable module.
+- **Widgets, the tray popup, the Stream Deck and GLANCElauncher** read one object: `buildSnapshot()` in [src/core/snapshot.ts](src/core/snapshot.ts). It is plain JSON (counts, burn, the queue, upcoming events, per-thing verdicts) and versioned ([docs/snapshot.md](docs/snapshot.md)). Settings → Integrations shows the live one and copies it.
+- **Only the page touches the data.** The desktop's main process never opens the database or runs sync: the tray, the reminders and the Stream Deck are drawn from the payload the window pushes, and the MCP server asks the page for every answer. Anything outside the page changes data only by queueing a write the page applies.
 - **Native shells** plug in at the seams listed in [docs/shells.md](docs/shells.md): what the shell is ([src/native/platform.ts](src/native/platform.ts), which also keeps the service worker out of non-browser shells), its own network transport, its keystore, links, outside writes, the snapshot and reminders. `vite --mode electron` builds without the PWA plugin.
-- **Links and outside writes** each have one door, documented in [docs/links-and-intents.md](docs/links-and-intents.md). `thingglance://` links only navigate and all go through one router; writes from a widget, the launcher, the tray or an MCP tool go through one handler that applies each exactly once. The web app accepts the same links as `/?link=thing/<id>`.
+- **Links and outside writes** each have one door, documented in [docs/links-and-intents.md](docs/links-and-intents.md). `thingglance://` links only navigate and all go through one router; writes from a widget, the launcher, the tray, a Stream Deck key or an MCP tool go through one handler that applies each exactly once. The web app accepts the same links as `/?link=thing/<id>`.
 - **Lookup providers** sit behind `lookupProduct()`, so a native build can add richer sources without touching the form.
 
 ## Not done yet
 
-Deliberately out of scope for now: translations (every string is in a catalog and a language is one file to add, but only English ships; see [docs/i18n.md](docs/i18n.md)), currency conversion (one currency for everything), receipt or photo attachments, and billing.
+Deliberately out of scope for now: translations (every string is in a catalog and a language is one file to add, but only English ships; see [docs/i18n.md](docs/i18n.md)), currency conversion (one currency for everything), and receipt or photo attachments.
+
+There is no billing: thingGLANCE is a one-time purchase in the stores, with nothing inside it to unlock.
 
 ## License
 

@@ -22,6 +22,7 @@ thingGLANCE on a Stream Deck: what is waiting on a decision, on your keys, settl
 
 - **Not connected is not "nothing waiting".** With the app closed every key says "Not running", and connected before the app's first snapshot it says "Open the app".
 - **A press shows the app's answer**: a tick for done (and for a second press the app refused, since the date is settled), an alert otherwise.
+- **The keyboard has the same actions** ([keyboard.md](keyboard.md)): a new key on the deck is the question of whether the keyboard gets one too, and the keyboard gets no key the deck has no action for.
 - **The countdown is the app's notation**, and names and titles come from the app in its language. The few words the plugin adds ("waiting", "All clear") are English only: Stream Deck gives a plugin no language of the app's.
 
 ## The desktop side

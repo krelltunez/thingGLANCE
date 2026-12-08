@@ -2,6 +2,8 @@
 
 **Know what's next for your things.** Warranties, subscriptions, support windows, and the right moment to buy the next one.
 
+![thingGLANCE's Glance page: the dates that need a decision, the next 12 months, and the fleet by how much life is left](docs/screenshots/hero.png)
+
 thingGLANCE is the fourth GLANCE app (dayGLANCE is orange, lastGLANCE green, lifeGLANCE purple, this one sky blue). It is **not** a home inventory. It tracks the handful of things you own that carry dates: when the warranty lapses, when a plan renews, when security updates stop, and when you said you would replace it.
 
 > Status: v1.0.0 is approved on Google Play and goes out by December 18, 2026. The App Store is still reviewing it. Web app + PWA, an Android app with widgets, reminders, Quick Settings tiles, Tasker actions and a page in GLANCElauncher ([docs/android.md](docs/android.md)), a desktop app for macOS, Windows and Linux with a tray popup, reminders, an MCP server and a Stream Deck plugin ([docs/desktop.md](docs/desktop.md)), and an iPhone and iPad app with widgets, reminders, Siri shortcuts and a share target ([docs/ios.md](docs/ios.md)). Keyboard shortcuts everywhere, a phone with a keyboard included.

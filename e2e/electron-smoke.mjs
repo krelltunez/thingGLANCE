@@ -21,8 +21,9 @@
 //     dates waiting on a decision; "Done" there is queued by main, applied by
 //     the page to its database, and the row leaves the popup;
 //   - a thingglance:// link handed to the app opens where it says;
-//   - the update check answers without throwing, and a direct build reports
-//     no purchase;
+//   - the update check answers without throwing, the in-app updater answers
+//     with its snapshot (an unpacked Linux directory does not update itself,
+//     docs/desktop-auto-update.md), and a direct build reports no purchase;
 //   - the MCP server: off until turned on through the same transition Settings
 //     sends; then the official client over real HTTP lists the tools and reads
 //     the overview from the page's database; with "Allow changes" a thing it
@@ -254,10 +255,15 @@ try {
   // A direct build: it may hear of a newer release, and it was not bought.
   const direct = await page.evaluate(async () => ({
     update: await window.thingglanceDesktop.shell.latestRelease().then((r) => r, (e) => `threw: ${e}`),
+    updater: await window.thingglanceDesktop.updater.get().then((r) => r, (e) => `threw: ${e}`),
     owned: await window.thingglanceDesktop.ownership.get(),
   }))
   // No network assumption: the check answers null or a release, never throws.
   check(direct.update === null || typeof direct.update?.version === 'string', `the update check answers (${JSON.stringify(direct.update)})`)
+  // The module loads a moment after the window; its channels are registered by then in practice, and a
+  // refusal here would be a failed load. Not an AppImage and not dpkg's: Linux's unpacked app keeps the notice.
+  check(typeof direct.updater?.supported === 'boolean' && (mainPlatform !== 'linux' || direct.updater.supported === false),
+    `the in-app updater answers (${JSON.stringify(direct.updater)})`)
   check(JSON.stringify(direct.owned) === '{}' && !existsSync(path.join(userData, 'owned.json')), 'a direct build reports no purchase, and records none')
 
   // Sample data gives the app dates to show. From here the page feeds main:

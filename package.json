@@ -50,6 +50,7 @@
     "dayjs": "^1.11.13",
     "dexie": "^4.4.2",
     "dexie-react-hooks": "^4.2.0",
+    "electron-updater": "6.8.11",
     "hono": "^4.13.18",
     "i18next": "^26.7.2",
     "lucide-react": "1.31.0",

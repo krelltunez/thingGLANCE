@@ -39,7 +39,11 @@ export interface DesktopShell {
   getShortcuts(): Promise<DesktopShortcuts | null>
   /** Register (or clear, with '') one; `ok` is false when another app holds it. */
   setShortcut(kind: 'popup' | 'window', accelerator: string): Promise<DesktopShortcuts & { ok: boolean }>
-  /** A newer release with a download for this OS, or null (always null on the Mac App Store build). */
+  /**
+   * A newer release with a download for this OS, or null (always null on the
+   * Mac App Store build). The release notice, for a build without the in-app
+   * updater or while its feed is not answering (src/state/useAppUpdates.ts).
+   */
   latestRelease(): Promise<{ version: string; url: string } | null>
 }
 
@@ -234,6 +238,55 @@ export interface DesktopMcpSetup {
   claudeDesktop(): Promise<DesktopClaudeSetupResult>
 }
 
+/** Where an in-app update is (electron/appUpdaterController.ts, UpdatePhase). */
+export type DesktopUpdatePhase = 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'installing' | 'current' | 'error'
+
+/**
+ * The updater's state, as main reports it (electron/appUpdaterController.ts,
+ * UpdateSnapshot). The shape is shared with the sibling apps' updaters
+ * (docs/desktop-auto-update.md, "Porting").
+ */
+export interface DesktopUpdateSnapshot {
+  /** This build updates itself. False means the page keeps its release notice. */
+  supported: boolean
+  /** A downloaded update goes in when the app quits. False for a .deb, whose install asks for a password. */
+  installsOnQuit: boolean
+  phase: DesktopUpdatePhase
+  /** The newer version, once one is known. */
+  version: string | null
+  /** Download progress, 0 to 100. */
+  percent: number | null
+  /** One line of the failure. */
+  error: string | null
+  /** When a check last completed (epoch ms). */
+  checkedAt: number | null
+  /** The last check got no answer from the feed: the page runs its release notice as well. */
+  checkFailed: boolean
+  autoDownload: boolean
+  currentVersion: string
+  /** The release page for `version`, or the releases list. */
+  releaseUrl: string
+}
+
+/**
+ * In-app updates on the direct-download builds (electron/appUpdater.ts,
+ * docs/desktop-auto-update.md). Main owns the updater and answers the main
+ * window only; each call resolves to the snapshot. The Mac App Store build has
+ * nothing behind these channels, and the page does not call them there.
+ */
+export interface DesktopUpdater {
+  get(): Promise<DesktopUpdateSnapshot | null>
+  /** A check the user asked for: its failure is shown. */
+  check(): Promise<DesktopUpdateSnapshot | null>
+  /** Download the update on offer. */
+  download(): Promise<DesktopUpdateSnapshot | null>
+  /** Restart to install; false when nothing is ready. */
+  install(): Promise<boolean>
+  setAutoDownload(value: boolean): Promise<DesktopUpdateSnapshot | null>
+  /** Every change; returns the unsubscribe. */
+  onState(listener: (snapshot: unknown) => void): () => void
+}
+
 /** What the tray popup draws (electron/trayModel.ts, TrayState). */
 export interface DesktopTrayState {
   ready: boolean
@@ -275,6 +328,7 @@ export interface DesktopBridge {
   mcpJournal: DesktopMcpJournal
   mcpSetup: DesktopMcpSetup
   tray: DesktopTray
+  updater: DesktopUpdater
 }
 
 /**
@@ -332,6 +386,12 @@ export const DESKTOP_BRIDGE_METHODS = [
   'tray.hide',
   'tray.onState',
   'tray.onShown',
+  'updater.get',
+  'updater.check',
+  'updater.download',
+  'updater.install',
+  'updater.setAutoDownload',
+  'updater.onState',
 ] as const
 
 const PLATFORMS: readonly string[] = ['darwin', 'win32', 'linux']

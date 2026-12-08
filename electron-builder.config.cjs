@@ -73,6 +73,40 @@ const MAIN_RUNTIME_PACKAGES = [
   'ws',
 ];
 
+// The in-app updater (docs/desktop-auto-update.md): electron-updater, which
+// appUpdater.ts loads dynamically, with everything it imports in turn, each
+// found the way Node finds it. Direct builds only: the Mac App Store delivers
+// its own updates and allows no other mechanism, so that build carries
+// neither the library nor the modules that use it (and no feed, below).
+// builderConfig.test.ts holds these two lists to the library's closure.
+const UPDATER_RUNTIME_PACKAGES = [
+  'electron-updater',
+  'graceful-fs',
+  'jsonfile',
+  'universalify',
+  'js-yaml',
+  'argparse',
+  'lazy-val',
+  'lodash.escaperegexp',
+  'lodash.isequal',
+  'tiny-typed-emitter',
+  'debug',
+  'ms',
+];
+// The versions npm nested inside electron-updater because the top-level
+// copies are other versions (semver 6, fs-extra 9, sax 1.1, builder-util-runtime
+// 9.7.1, all brought by the build tools). A `node_modules/x/**/*` pattern does
+// not reach a node_modules folder inside x, so each is copied by a file set of
+// its own; without them the library loaded against the top-level versions
+// (lastGLANCE's, without sax, did not load at all). Their own dependencies
+// resolve upward to the top-level copies above.
+const UPDATER_NESTED_PACKAGES = [
+  'electron-updater/node_modules/builder-util-runtime',
+  'electron-updater/node_modules/fs-extra',
+  'electron-updater/node_modules/sax',
+  'electron-updater/node_modules/semver',
+];
+
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   // One id everywhere: Android, iOS and every desktop build, the Mac App Store
@@ -106,12 +140,25 @@ module.exports = {
     '!**/*.map',
     '!node_modules/**/*',
     ...MAIN_RUNTIME_PACKAGES.map((name) => `node_modules/${name}/**/*`),
-    // The Claude Desktop setup is left out of the Mac App Store build (the app
-    // must not install or run code there). Top-level negations: a per-target
-    // files array is a separate matcher whose negations do not compose
-    // (dayGLANCE's finding).
-    ...(isMasBuild ? ['!dist-electron/mcpDesktopSetup*', '!dist-electron/mcpDesktopConfig*'] : []),
+    ...(isMasBuild ? [] : UPDATER_RUNTIME_PACKAGES.filter((name) => !MAIN_RUNTIME_PACKAGES.includes(name)).map((name) => `node_modules/${name}/**/*`)),
+    ...(isMasBuild ? [] : UPDATER_NESTED_PACKAGES.map((rel) => ({ from: `node_modules/${rel}`, to: `node_modules/${rel}`, filter: ['**/*'] }))),
+    // The Claude Desktop setup and the in-app updater are left out of the Mac
+    // App Store build (the app must not install or run code there, and the
+    // store delivers its updates). Top-level negations: a per-target files
+    // array is a separate matcher whose negations do not compose (dayGLANCE's
+    // finding). The updater's library is not listed for that build at all;
+    // its negation stays as a second lock.
+    ...(isMasBuild ? [
+      '!dist-electron/mcpDesktopSetup*', '!dist-electron/mcpDesktopConfig*',
+      '!dist-electron/appUpdater*', '!**/node_modules/electron-updater/**',
+    ] : []),
   ],
+  // The feed the in-app updater reads (docs/desktop-auto-update.md): this
+  // repository's GitHub releases, written into the packaged app as
+  // resources/app-update.yml. None for the Mac App Store build. The release
+  // workflow passes --publish never: CI attaches the files, electron-builder
+  // never uploads.
+  publish: isMasBuild ? null : { provider: 'github', owner: 'krelltunez', repo: 'thingglance' },
   // The tray icons, outside the asar so nativeImage reads them from
   // process.resourcesPath/tray.
   extraResources: [{ from: 'electron/resources/tray', to: 'tray' }],
@@ -159,6 +206,14 @@ module.exports = {
     extraResources: [MCP_BRIDGE_RESOURCE],
     icon: 'electron/resources/icon.png',
     target: [{ target: 'nsis' }],
+  },
+  // The installer's name, with no space. electron-builder's default is
+  // "${productName} Setup ${version}.${ext}", which GitHub publishes as
+  // thingGLANCE.Setup.1.0.0.exe while latest.yml, written before the upload,
+  // names thingGLANCE-Setup-1.0.0.exe, a file the release does not have. The
+  // dotted name is the one the releases have always carried.
+  nsis: {
+    artifactName: '${productName}.Setup.${version}.${ext}',
   },
   // The AppImage's own options: forces the arch into every AppImage name (x64
   // otherwise loses its suffix and gets downloaded onto ARM), without renaming

@@ -14,7 +14,12 @@
 // --mas: the setup modules are not in app.asar, no renderer bundle holds the
 // button's code, and the bridge is not in Resources. --direct: all three are
 // there (so the check cannot pass by looking in the wrong place), except the
-// bridge on Linux, which never carries it. The path is a .app, or the folder
+// bridge on Linux, which never carries it.
+//
+// The in-app updater too (docs/desktop-auto-update.md, after dayGLANCE's copy
+// of this script): its main-process modules and the electron-updater package
+// are not in app.asar and there is no Resources/app-update.yml (the feed) on
+// --mas; all of them are there on --direct. The path is a .app, or the folder
 // holding app.asar (dist-app/linux-unpacked/resources, win-unpacked/resources).
 import { existsSync } from 'node:fs'
 import path from 'node:path'
@@ -56,6 +61,21 @@ const texts = bundles.map((e) => [e, asar.extractFile(archive, e.slice(1)).toStr
 check(texts.some(([, t]) => t.includes(PANEL_KEY)), 'the integrations panel is in the renderer bundle')
 const carrying = texts.filter(([, t]) => t.includes(BUTTON_KEY)).map(([e]) => e)
 check(mas ? carrying.length === 0 : carrying.length > 0, `the Set up Claude Desktop button ${mas ? 'is not' : 'is'} in the renderer bundle${carrying.length ? ` (${carrying.join(', ')})` : ''}`)
+
+// The in-app updater. The Mac App Store delivers its own updates and rejects
+// an app that carries another mechanism, so the store artifact has none of
+// it: not the modules, not the library, not the feed they would read. A
+// direct build without any one of these would install and never update.
+for (const module of ['/dist-electron/appUpdater.js', '/dist-electron/appUpdaterController.js', '/dist-electron/appUpdaterDeb.js', '/node_modules/electron-updater/package.json']) {
+  check(entries.has(module) === !mas, `${module} ${mas ? 'is not' : 'is'} in app.asar`)
+}
+// Its nested copies too (electron-builder.config.cjs, UPDATER_NESTED_PACKAGES):
+// electron-builder leaves a nested node_modules out of its parent's pattern,
+// and without them the library loads against other versions, or not at all.
+for (const nested of ['builder-util-runtime', 'fs-extra', 'sax', 'semver'].map((n) => `electron-updater/node_modules/${n}`)) {
+  check(entries.has(`/node_modules/${nested}/package.json`) === !mas, `${nested} ${mas ? 'is not' : 'is'} in app.asar`)
+}
+check(existsSync(path.join(resources, 'app-update.yml')) === !mas, `the update feed (app-update.yml) ${mas ? 'is not' : 'is'} in Resources`)
 
 // The bridge the setup points Claude at: Resources/mcp-bridge/bridge.js on
 // direct macOS and Windows builds, nowhere on MAS or Linux.

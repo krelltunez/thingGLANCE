@@ -243,7 +243,7 @@ Gotchas lastGLANCE documents:
 - Set the app user model ID on Windows or notifications are attributed to "electron.app".
 - Hold preload, types and main's IPC channels in step with one source-text contract test.
 - Linux gets a native tray menu, not the popup.
-- There is no auto-update, only an "update available" notice from the GitHub releases API.
+- There is no auto-update, only an "update available" notice from the GitHub releases API. (Since 2026-12-08 the direct builds update themselves, ported from dayGLANCE: [desktop-auto-update.md](desktop-auto-update.md). The notice remains for builds that cannot.)
 
 ## Phase 6: MCP, then Stream Deck (M each)
 

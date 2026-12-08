@@ -1,7 +1,9 @@
-// The "update available" notice on direct builds (docs/desktop.md, after dayGLANCE's versionCheck.js). There is no auto-update: the
+// The "update available" notice on direct builds (docs/desktop.md, after dayGLANCE's versionCheck.js): the
 // page asks every few hours, main reads the repository's latest GitHub release,
 // and the page shows a notice linking to it. Never on the Mac App Store build,
-// where the App Store updates the app.
+// where the App Store updates the app. A build that updates itself
+// (docs/desktop-auto-update.md) runs it only while its feed is not answering
+// (src/state/useAppUpdates.ts).
 //
 // A release is reported only when it is newer and carries a download for this
 // operating system, so an Android-only release never sends a desktop user to a

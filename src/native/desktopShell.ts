@@ -109,6 +109,8 @@ export function menuLabels(): Record<string, string> {
     trayWaiting: tr('desktop.tray.waiting', { n: '{{n}}' }),
     trayMcpUndo: tr('desktop.tray.mcpUndo'),
     trayMcpOff: tr('desktop.tray.mcpOff'),
+    // The version is filled by main, which knows it (electron/appUpdater.ts).
+    trayRestartToUpdate: tr('desktop.tray.restartToUpdate', { version: '{{version}}' }),
   }
 }
 

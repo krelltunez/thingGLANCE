@@ -36,6 +36,7 @@ This page describes what is built. The phases still to come are at the end.
 | `mcpJournal` | What assistants changed this session, and undo | `src/components/LocalIntegrations.tsx` |
 | `mcpSetup` | "Set up Claude Desktop": adds thingGLANCE to Claude Desktop's config (direct builds on macOS and Windows) | `src/components/LocalIntegrations.tsx` |
 | `tray` | The popup's own calls; answered only to the popup's window | `src/tray/TrayPopup.tsx` |
+| `updater` | The in-app updater's snapshot, the check, the download and the restart, on direct builds; answered only to the main window ([desktop-auto-update.md](desktop-auto-update.md)) | `src/state/useAppUpdates.ts` |
 
 `src/native/desktop.ts` is the contract: the interfaces, the allowlist (`DESKTOP_BRIDGE_METHODS`) and `desktopBridge()`. `src/native/desktopShell.ts` is what the app does with it, and it is the same thing `src/native/capacitor.ts` does on a phone: it calls `registerShell({ fetch, secureStore, eventStream })` before anything else runs, so the rest of the app goes on using the seams in [shells.md](shells.md) and never asks which shell it is in.
 
@@ -197,7 +198,7 @@ Windows is not code-signed, so SmartScreen warns on first run, as it does for th
 1. Set the version in `package.json`, as for any release.
 2. Run the checks: `npm run lint`, `npm test`, `npx tsc -b`, then `npm run build:electron:dir`, `npm run test:electron-smoke` and `npm run test:electron-vault`.
 3. To try a packaging change first, run **Release desktop** from the Actions tab. A manual run builds all three platforms and uploads the files to the run, without touching any release.
-4. Push the version tag. `release-desktop.yml` builds macOS (`dmg` and `zip`, Apple silicon and Intel), Windows (the NSIS installer) and Linux (`AppImage` and `deb`, x64 and arm64), and adds the files to the GitHub release for the tag: uploaded to it if it exists, else a new draft. A published release stays published. **(yours)** Finish the notes and publish.
+4. Push the version tag. `release-desktop.yml` builds macOS (`dmg` and `zip`, Apple silicon and Intel), Windows (the NSIS installer) and Linux (`AppImage` and `deb`, x64 and arm64), with the update files installed apps read (`latest.yml`, `latest-mac.yml`, `latest-linux.yml`, `latest-linux-arm64.yml` and the blockmaps), checks that the feeds and the installers agree, and adds the files to the GitHub release for the tag: uploaded to it if it exists (the feeds last), else a new draft. A published release stays published, and installed apps find it at their next check. **(yours)** Finish the notes and publish.
 5. **Mac App Store (yours)**, on a Mac with the certificates and the profile:
 
    ```bash
@@ -206,9 +207,13 @@ Windows is not code-signed, so SmartScreen warns on first run, as it does for th
 
    This builds the universal `.pkg` in `dist-app/mas-universal/`, sandboxed. Its build number is `YYYYMMDD.HHMM`, so every upload is higher than the last (`BUILD_NUMBER` overrides). Upload it with Transporter, add the build to the macOS version in App Store Connect with the notes, and submit it. TestFlight for Mac takes the same build.
 
-### No auto-update
+### Updates
 
-A direct build updates by downloading the new release. It shows a small "thingGLANCE x.y.z is available" notice: the page asks every 6 hours and on return, the main process reads the GitHub releases API, and the notice links to the release page. Main reports only a published release that is newer and has a download for this OS, so an Android-only release is never announced on the desktop (`electron/updateCheck.ts`). The notice is never shown on the Mac App Store build, which the App Store updates.
+The direct builds update themselves: the Windows installer, the macOS app, the Linux AppImage and the `.deb` (through `apt`, behind the system's password prompt, when the user asks). They read this repository's GitHub releases with electron-updater, download in the background and install on restart or quit. Settings › About has the state, **Check for updates**, **Restart to update** and the switch for downloading automatically. [desktop-auto-update.md](desktop-auto-update.md) is the design, and it says what a release has to carry: the `latest*.yml` feed files and blockmaps, which `release-desktop.yml` checks with `scripts/verify-update-metadata.mjs` and uploads with the installers.
+
+Three things about a release follow from it. Do not rename, replace or delete a desktop asset or a `latest*.yml` on a release: the feed records each installer's name, size and checksum. Only a desktop release may be the repository's "latest": publish anything else with **Set as the latest release** unticked. And a bad desktop release now reaches people without their doing anything: stop one by publishing a fixed version above it.
+
+A build that does not update itself (an unpacked directory, a development run) keeps the small "thingGLANCE x.y.z is available" notice: the page asks every 6 hours and on return, the main process reads the GitHub releases API, and the notice links to the release page. Main reports only a published release that is newer and has a download for this OS, so an Android-only release is never announced on the desktop (`electron/updateCheck.ts`). An updating build runs the same notice while its feed is not answering. The Mac App Store build has neither, which the App Store updates.
 
 ### "Owned since" on the Mac
 
@@ -217,7 +222,7 @@ The Mac App Store build records that it was bought, once, the first time it runs
 ### After a release
 
 - Download the macOS `dmg` on a Mac that has never run the app. A signed build opens without a Gatekeeper warning.
-- On an install of the previous version, check that the update notice appears.
+- On an install of the previous version, check that the update is found: **Settings › About › Check for updates** offers it, or has already downloaded it ([desktop-auto-update.md](desktop-auto-update.md#the-real-thing)). From v1.0.0, which has no updater, the update notice appears instead.
 - Check the menu bar icon, a reminder and its buttons, and `open thingglance://queue` from a terminal.
 
 ## MCP

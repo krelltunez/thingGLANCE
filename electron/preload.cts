@@ -118,4 +118,15 @@ contextBridge.exposeInMainWorld('thingglanceDesktop', {
     onState: (listener: (payload: unknown) => void) => subscribe('tray:state', listener),
     onShown: (listener: (payload: unknown) => void) => subscribe('tray:shown', listener),
   },
+  // In-app updates (direct-download builds; electron/appUpdater.ts). Main owns
+  // the updater and answers the main window only. The Mac App Store build has
+  // no handler behind these channels, and the page does not call them there.
+  updater: {
+    get: () => ipcRenderer.invoke('updater:get'),
+    check: () => ipcRenderer.invoke('updater:check'),
+    download: () => ipcRenderer.invoke('updater:download'),
+    install: () => ipcRenderer.invoke('updater:install'),
+    setAutoDownload: (value: boolean) => ipcRenderer.invoke('updater:set-auto-download', value),
+    onState: (listener: (payload: unknown) => void) => subscribe('updater:state', listener),
+  },
 });

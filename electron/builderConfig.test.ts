@@ -22,12 +22,18 @@ const packageOf = (spec: string) => spec.split('/').slice(0, spec.startsWith('@'
  * The packages main loads at run time: every value import (not `import type`)
  * in electron/*.ts outside the tests, other than electron and node builtins,
  * with their dependencies and peer dependencies followed transitively
- * (optional peers only when installed).
+ * (optional peers only when installed). `dynamic` adds the packages loaded
+ * with import() (electron-updater, which the Mac App Store build leaves out).
  */
-function mainRuntimeClosure(): Set<string> {
-  const seeds = readdirSync(path.join(root, 'electron'))
+function mainRuntimeClosure({ dynamic }: { dynamic: boolean }): Set<string> {
+  const sources = readdirSync(path.join(root, 'electron'))
     .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
-    .flatMap((f) => [...readFileSync(path.join(root, 'electron', f), 'utf-8').matchAll(/^import (?!type )[^'"]*from '([^'.][^']*)'/gm)].map((m) => m[1]))
+    .map((f) => readFileSync(path.join(root, 'electron', f), 'utf-8'));
+  const seeds = sources
+    .flatMap((text) => [
+      ...[...text.matchAll(/^import (?!type )[^'"]*from '([^'.][^']*)'/gm)].map((m) => m[1]),
+      ...(dynamic ? [...text.matchAll(/\bimport\('([^'.][^']*)'\)/g)].map((m) => m[1]) : []),
+    ])
     .filter((spec) => spec !== 'electron' && !spec.startsWith('node:'))
     .map(packageOf);
   const closure = new Set<string>();
@@ -84,15 +90,28 @@ describe('electron-builder.config.cjs', () => {
     }
   });
 
+  const shippedPackages = (files: string[]) => files
+    .filter((f: string) => f.startsWith('node_modules/'))
+    .map((f: string) => /^node_modules\/((?:@[^/]+\/)?[^/]+)\/\*\*\/\*$/.exec(f)?.[1] ?? f);
+
   it('ships the renderer bundle and main, and of node_modules only what main imports at run time', () => {
     expect(config.files).toEqual(expect.arrayContaining(['dist/**/*', 'dist-electron/**/*', '!**/*.map', '!node_modules/**/*']));
     // Every package main imports ships whole, with everything it imports in
     // turn (dependencies, and peer dependencies, which npm installs): a
-    // package left out is a crash at run time that no test before packaging sees.
-    const whole = config.files
-      .filter((f: string) => f.startsWith('node_modules/'))
-      .map((f: string) => /^node_modules\/((?:@[^/]+\/)?[^/]+)\/\*\*\/\*$/.exec(f)?.[1] ?? f);
-    expect([...whole].sort()).toEqual([...mainRuntimeClosure()].sort());
+    // package left out is a crash at run time that no test before packaging
+    // sees. The updater's library is imported dynamically and counts too.
+    expect([...shippedPackages(config.files)].sort()).toEqual([...mainRuntimeClosure({ dynamic: true })].sort());
+  });
+
+  it('ships the Mac App Store build without the updater’s library or anything only it needs', () => {
+    process.env.THINGGLANCE_MAS_BUILD = '1';
+    try {
+      const mas = loadConfig();
+      expect([...shippedPackages(mas.files)].sort()).toEqual([...mainRuntimeClosure({ dynamic: false })].sort());
+      expect(shippedPackages(mas.files)).not.toContain('electron-updater');
+    } finally {
+      delete process.env.THINGGLANCE_MAS_BUILD;
+    }
   });
 
   it('points at icons that exist', () => {

@@ -32,6 +32,9 @@ import { DEEP_LINK_SCHEME, acceptDeepLink, deepLinkFromArgv } from './deepLink.j
 import { createReminderScheduler, type PlannedReminder, type ReminderWords } from './reminderScheduler.js';
 import { availableUpdate, CHECK_CACHE_MS, RELEASES_API, type AvailableUpdate } from './updateCheck.js';
 import { OWNED_FILE, ensureOwnership } from './ownership.js';
+// Type only: the module itself is loaded dynamically below, because the Mac App
+// Store build does not contain it (docs/desktop-auto-update.md).
+import type { AppUpdaterHandle } from './appUpdater.js';
 import type http from 'node:http';
 import { createIdempotencyStore, createWriteGate, type HostBridge } from '@glance-apps/mcp-host';
 import {
@@ -91,6 +94,9 @@ let applicationMenuSignature: string | null = null;
 let shellLabels: Record<string, string> = {};
 const label = (key: string, fallback: string): string => shellLabels[key] || fallback;
 let desktopSettings: DesktopSettings = loadDesktopSettings(app.getPath('userData'));
+// In-app updates (appUpdater.ts), once the module has loaded. Null in the Mac
+// App Store build, which does not contain it.
+let appUpdater: AppUpdaterHandle | null = null;
 
 // Null for a destroyed window, so callers need no isDestroyed() checks.
 function live(win: BrowserWindow | null): BrowserWindow | null {
@@ -312,6 +318,20 @@ function mcpTrayItems(): Electron.MenuItemConstructorOptions[] {
   ];
 }
 
+/**
+ * "Restart to update", while a downloaded update is waiting. It installs on
+ * quit anyway (a .deb excepted); this is the way to take it now for someone
+ * whose window stays closed to the tray.
+ */
+function updateTrayItems(): Electron.MenuItemConstructorOptions[] {
+  const readyVersion = appUpdater?.readyVersion();
+  if (!readyVersion) return [];
+  return [
+    { label: label('trayRestartToUpdate', 'Restart to update to {{version}}').replace('{{version}}', readyVersion), click: () => { appUpdater?.install(); } },
+    { type: 'separator' },
+  ];
+}
+
 function trayMenu(withEvents: boolean): Menu {
   const items = trayMenuItems(currentTrayState(), {
     open: label('trayOpen', 'Open thingGLANCE'),
@@ -319,7 +339,7 @@ function trayMenu(withEvents: boolean): Menu {
     done: label('trayDone', 'Done with this'),
     nothingWaiting: label('trayNothingWaiting', 'Nothing waiting on a decision'),
   }, withEvents);
-  return Menu.buildFromTemplate([...mcpTrayItems(), ...items.map((item): Electron.MenuItemConstructorOptions => {
+  return Menu.buildFromTemplate([...updateTrayItems(), ...mcpTrayItems(), ...items.map((item): Electron.MenuItemConstructorOptions => {
     switch (item.kind) {
       case 'open': return { label: item.label, click: () => showMainWindow() };
       case 'quit': return { label: item.label, click: () => app.quit() };
@@ -1183,6 +1203,30 @@ app.whenReady().then(() => {
   createWindow({ startHidden: !IS_MAC && launchedHidden(process.argv) && !pendingLink });
 
   createTray();
+
+  // In-app updates, loaded dynamically: the Mac App Store build excludes the
+  // module (and electron-updater with it), since the store delivers its own
+  // updates. Absent there by design; any other failure is logged, and the
+  // page then finds no updater and keeps its release notice.
+  import('./appUpdater.js')
+    .then((m) => m.registerAppUpdater({
+      mainWebContents: () => live(mainWindow)?.webContents ?? null,
+      getAutoDownload: () => desktopSettings.autoDownloadUpdates,
+      setAutoDownload: (value) => {
+        desktopSettings = { ...desktopSettings, autoDownloadUpdates: value };
+        saveDesktopSettings(app.getPath('userData'), desktopSettings);
+      },
+      prepareToQuit: () => { isQuitting = true; },
+      // Linux's tray menu is built ahead of time, not when clicked: rebuilt
+      // here so "Restart to update" comes and goes with the update.
+      onStateChange: () => { if (!USE_TRAY_POPUP && tray && !tray.isDestroyed()) tray.setContextMenu(trayMenu(true)); },
+      log: logStartup,
+    }))
+    .then((handle) => { appUpdater = handle; })
+    .catch((err: NodeJS.ErrnoException) => {
+      if (err?.code === 'ERR_MODULE_NOT_FOUND' || err?.code === 'MODULE_NOT_FOUND') return;
+      logStartup(`appUpdater failed to load; this build will not update itself: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+    });
 
   // The global shortcuts saved last time.
   if (desktopSettings.popupShortcut) applyShortcut('popup', desktopSettings.popupShortcut);

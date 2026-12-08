@@ -12,6 +12,7 @@ import { listText } from '@/core/text'
 import { languages } from '@/locales'
 import { LanguagePicker } from './LanguagePicker'
 import { LocalIntegrations } from './LocalIntegrations'
+import { DesktopUpdateSection } from './DesktopUpdateSection'
 import { ownedSince } from '@/core/ownership'
 import { buildSnapshot } from '@/core/snapshot'
 import { downloadBackup, importBackup, wipeLocalData } from '@/db/backup'
@@ -805,6 +806,8 @@ function About() {
         {/* A store this build has not heard of is shown by its code. */}
         {first && <p className="mt-1 text-xs text-faint">{t('settings.about.owned', { store: first.store === 'play' ? t('settings.about.store.play') : first.store === 'mas' ? t('settings.about.store.mas') : first.store, when: fmtDay(dayjs(first.since).format(DAY)) })}</p>}
       </div>
+      {/* The Mac App Store build has no updater: compiled out, as the store expects. */}
+      {shell() === 'desktop' && !__MAS_BUILD__ && <DesktopUpdateSection />}
       <Block title={t('settings.about.keyboard')} hint={t('settings.about.keyboardHint')}>
         <button type="button" className="btn" onClick={() => ui.open({ type: 'shortcuts' })}><Keyboard size={15} /> {t('settings.about.shortcuts')}</button>
       </Block>

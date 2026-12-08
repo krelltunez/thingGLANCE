@@ -24,6 +24,12 @@ const packageOf = (spec: string) => spec.split('/').slice(0, spec.startsWith('@'
  * with their dependencies and peer dependencies followed transitively
  * (optional peers only when installed). `dynamic` adds the packages loaded
  * with import() (electron-updater, which the Mac App Store build leaves out).
+ *
+ * A dependency is found the way Node finds it, nested copy first, and named
+ * by its path under node_modules: a nested copy (electron-updater's own
+ * semver) is listed on its own, since electron-builder leaves a nested
+ * node_modules out of its parent's pattern. After lastGLANCE's, whose
+ * packaged updater did not load without builder-util-runtime's sax.
  */
 function mainRuntimeClosure({ dynamic }: { dynamic: boolean }): Set<string> {
   const sources = readdirSync(path.join(root, 'electron'))
@@ -36,17 +42,27 @@ function mainRuntimeClosure({ dynamic }: { dynamic: boolean }): Set<string> {
     ])
     .filter((spec) => spec !== 'electron' && !spec.startsWith('node:'))
     .map(packageOf);
+  const top = path.join(root, 'node_modules');
+  const resolve = (name: string, fromDir: string): string => {
+    for (let dir = fromDir; dir.startsWith(top); dir = path.dirname(dir)) {
+      const candidate = path.join(dir, 'node_modules', name);
+      if (existsSync(path.join(candidate, 'package.json'))) return candidate;
+    }
+    return path.join(top, name);
+  };
   const closure = new Set<string>();
-  const queue = [...seeds];
+  const visited = new Set<string>();
+  const queue = seeds.map((name) => path.join(top, name));
   while (queue.length) {
-    const name = queue.shift()!;
-    if (closure.has(name)) continue;
-    closure.add(name);
-    const pkg = JSON.parse(readFileSync(path.join(root, 'node_modules', name, 'package.json'), 'utf-8'));
+    const dir = queue.shift()!;
+    if (visited.has(dir)) continue;
+    visited.add(dir);
+    closure.add(path.relative(top, dir).split(path.sep).join('/'));
+    const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf-8'));
     // An optional peer is loaded only if installed; one that is not is not a dependency.
     const optional = new Set(Object.entries(pkg.peerDependenciesMeta ?? {}).filter(([, m]) => (m as { optional?: boolean }).optional).map(([n]) => n));
-    const peers = Object.keys(pkg.peerDependencies ?? {}).filter((n) => !optional.has(n) || existsSync(path.join(root, 'node_modules', n, 'package.json')));
-    queue.push(...Object.keys(pkg.dependencies ?? {}), ...peers);
+    const peers = Object.keys(pkg.peerDependencies ?? {}).filter((n) => !optional.has(n) || existsSync(path.join(resolve(n, dir), 'package.json')));
+    queue.push(...[...Object.keys(pkg.dependencies ?? {}), ...peers].map((n) => resolve(n, dir)));
   }
   return closure;
 }
@@ -90,9 +106,14 @@ describe('electron-builder.config.cjs', () => {
     }
   });
 
-  const shippedPackages = (files: string[]) => files
-    .filter((f: string) => f.startsWith('node_modules/'))
-    .map((f: string) => /^node_modules\/((?:@[^/]+\/)?[^/]+)\/\*\*\/\*$/.exec(f)?.[1] ?? f);
+  // A nested copy is shipped as a FileSet ({ from, to, filter }), since
+  // electron-builder leaves it out of its parent's pattern; it counts here as
+  // its path, like a top-level package.
+  type FileEntry = string | { from: string; to: string; filter?: string[] };
+  const shippedPackages = (files: FileEntry[]) => files
+    .map((f) => (typeof f === 'string' ? f : f.from === f.to && f.filter?.join() === '**/*' ? `${f.from}/**/*` : ''))
+    .filter((f) => f.startsWith('node_modules/'))
+    .map((f) => /^node_modules\/(.+)\/\*\*\/\*$/.exec(f)?.[1] ?? f);
 
   it('ships the renderer bundle and main, and of node_modules only what main imports at run time', () => {
     expect(config.files).toEqual(expect.arrayContaining(['dist/**/*', 'dist-electron/**/*', '!**/*.map', '!node_modules/**/*']));
@@ -233,7 +254,7 @@ describe('electron-builder.config.cjs', () => {
     // The bridge is a pipe with no dependencies: what is copied is all it needs.
     expect(pkg.dependencies).toBeUndefined();
     // Direct builds carry the setup modules.
-    expect(config.files.some((f: string) => f.includes('mcpDesktop'))).toBe(false);
+    expect(config.files.some((f: unknown) => typeof f === 'string' && f.includes('mcpDesktop'))).toBe(false);
   });
 
   it('leaves the Claude Desktop setup and the bridge out of the MAS build', () => {

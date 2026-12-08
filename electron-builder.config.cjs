@@ -74,29 +74,37 @@ const MAIN_RUNTIME_PACKAGES = [
 ];
 
 // The in-app updater (docs/desktop-auto-update.md): electron-updater, which
-// appUpdater.ts loads dynamically, with everything it imports in turn. Direct
-// builds only: the Mac App Store delivers its own updates and allows no other
-// mechanism, so that build carries neither the library nor the modules that
-// use it (and no feed, below). builderConfig.test.ts holds this list to the
-// library's closure too.
+// appUpdater.ts loads dynamically, with everything it imports in turn, each
+// found the way Node finds it. Direct builds only: the Mac App Store delivers
+// its own updates and allows no other mechanism, so that build carries
+// neither the library nor the modules that use it (and no feed, below).
+// builderConfig.test.ts holds these two lists to the library's closure.
 const UPDATER_RUNTIME_PACKAGES = [
   'electron-updater',
-  'builder-util-runtime',
-  'fs-extra',
   'graceful-fs',
   'jsonfile',
   'universalify',
-  'at-least-node',
   'js-yaml',
   'argparse',
   'lazy-val',
   'lodash.escaperegexp',
   'lodash.isequal',
-  'semver',
   'tiny-typed-emitter',
   'debug',
   'ms',
-  'sax',
+];
+// The versions npm nested inside electron-updater because the top-level
+// copies are other versions (semver 6, fs-extra 9, sax 1.1, builder-util-runtime
+// 9.7.1, all brought by the build tools). A `node_modules/x/**/*` pattern does
+// not reach a node_modules folder inside x, so each is copied by a file set of
+// its own; without them the library loaded against the top-level versions
+// (lastGLANCE's, without sax, did not load at all). Their own dependencies
+// resolve upward to the top-level copies above.
+const UPDATER_NESTED_PACKAGES = [
+  'electron-updater/node_modules/builder-util-runtime',
+  'electron-updater/node_modules/fs-extra',
+  'electron-updater/node_modules/sax',
+  'electron-updater/node_modules/semver',
 ];
 
 /** @type {import('electron-builder').Configuration} */
@@ -133,6 +141,7 @@ module.exports = {
     '!node_modules/**/*',
     ...MAIN_RUNTIME_PACKAGES.map((name) => `node_modules/${name}/**/*`),
     ...(isMasBuild ? [] : UPDATER_RUNTIME_PACKAGES.filter((name) => !MAIN_RUNTIME_PACKAGES.includes(name)).map((name) => `node_modules/${name}/**/*`)),
+    ...(isMasBuild ? [] : UPDATER_NESTED_PACKAGES.map((rel) => ({ from: `node_modules/${rel}`, to: `node_modules/${rel}`, filter: ['**/*'] }))),
     // The Claude Desktop setup and the in-app updater are left out of the Mac
     // App Store build (the app must not install or run code there, and the
     // store delivers its updates). Top-level negations: a per-target files

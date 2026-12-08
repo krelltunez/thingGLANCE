@@ -68,7 +68,7 @@ corner card links to it. The Mac App Store build shows neither.
 | `src/state/useAppUpdates.ts` | The page's side: mirrors the snapshot (`useDesktopUpdater`), decides between the updater and the release notice (`useAppUpdates`), and the dismissed version both read. |
 | `src/components/UpdateNotice.tsx` | The corner card: the release notice, or what the updater has waiting. |
 | `src/components/DesktopUpdateSection.tsx` | Settings › About: the notice for each state, the check, the switch. Compiled out of the Mac App Store bundle (`__MAS_BUILD__`). |
-| `electron-builder.config.cjs` | `publish` (the feed), `nsis.artifactName`, the updater's packages (`UPDATER_RUNTIME_PACKAGES`, since `node_modules` is not packed whole here), and the Mac App Store exclusions. |
+| `electron-builder.config.cjs` | `publish` (the feed), `nsis.artifactName`, the updater's packages (`UPDATER_RUNTIME_PACKAGES`, since `node_modules` is not packed whole here, and `UPDATER_NESTED_PACKAGES`, the versions npm nested inside electron-updater, which a parent's pattern does not carry), and the Mac App Store exclusions. |
 | `scripts/update-metadata-lib.mjs`, `scripts/verify-update-metadata.mjs` | The release-side check, run by CI. |
 | `.github/workflows/release-desktop.yml` | Verifies and uploads the feed files with the installers. |
 

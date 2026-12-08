@@ -112,8 +112,14 @@ describe('the Mac App Store build carries no updater', () => {
     // The direct build lists the library (node_modules is left out by
     // default here, builderConfig.test.ts) and excludes nothing of it.
     expect(direct().files).toContain('node_modules/electron-updater/**/*');
-    expect(direct().files.join('\n')).not.toContain('appUpdater');
-    expect(direct().files.filter((f: string) => f.startsWith('!')).join('\n')).not.toContain('electron-updater');
+    const patterns = (files: unknown[]) => files.filter((f): f is string => typeof f === 'string');
+    expect(patterns(direct().files).join('\n')).not.toContain('appUpdater');
+    expect(patterns(direct().files).filter((f) => f.startsWith('!')).join('\n')).not.toContain('electron-updater');
+    // The copies npm nested inside electron-updater ride as file sets of their
+    // own (builderConfig.test.ts), in the direct build only.
+    const nested = (files: unknown[]) => files.filter((f) => typeof f === 'object' && f !== null).map((f) => (f as { from: string }).from);
+    expect(nested(direct().files)).toContain('node_modules/electron-updater/node_modules/semver');
+    expect(nested(mas().files)).toEqual([]);
   });
 
   // The exclusion is by file name, so it only holds while everything that

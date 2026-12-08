@@ -15,6 +15,7 @@ import {
   SOURCE_APP, addActivity, clearReceiveFailure, getIntentsConfig, getReceiveCursor,
   isIntentsEnabled, recordReceiveFailure, setReceiveCursor,
 } from './config'
+import { announceVault } from './capabilities'
 import { loadIntentsRootKey } from './keyStore'
 import { setupIntentsEncryption } from './setup'
 import { MAX_INTENT_RETRIES, listIntentsPage, receiveAllIntents } from './transport'
@@ -81,6 +82,8 @@ async function poll(): Promise<void> {
       const pass = getSyncPassphrase()
       if (pass) await setupIntentsEncryption(pass).catch(() => {})
     }
+    // Say what this device accepts before reading (glance-intents#24).
+    await announceVault()
     await receiveAllIntents({
       getCursor: getReceiveCursor,
       setCursor: setReceiveCursor,

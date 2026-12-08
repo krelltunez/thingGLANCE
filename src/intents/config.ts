@@ -3,7 +3,7 @@
 // (url, token, account) is the sync connection; this module owns the opt-in
 // flag, the app-owned RECEIVE cursor, and a small activity log for Settings.
 
-import { formatSince, parseSince } from '@glance-apps/intents'
+import { INTENT_RETENTION_MS, formatSince, parseSince } from '@glance-apps/intents'
 import { getVaultConfig } from '@/sync/vaultConfig'
 
 export const SOURCE_APP = 'app.thingglance'
@@ -21,7 +21,7 @@ export interface IntentsConfig {
   leadDays: number
 }
 
-const DEFAULTS: IntentsConfig = { enabled: false, ttlMs: 30 * 24 * 60 * 60 * 1000, pollIntervalMinutes: 15, leadDays: 7 }
+const DEFAULTS: IntentsConfig = { enabled: false, ttlMs: INTENT_RETENTION_MS, pollIntervalMinutes: 15, leadDays: 7 }
 
 const listeners = new Set<() => void>()
 const emit = () => { for (const fn of listeners) fn() }

@@ -1,8 +1,8 @@
 # thingGLANCE
 
-**Know what's next for your things.** Warranties, subscriptions, support windows, and the right moment to buy the next one.
+**Know what's next for your things.** A privacy-first tracker for the dates attached to the things you own: when a warranty ends, when a trial starts charging, when a plan renews, when security updates stop, and when it is time to replace it. Runs in your browser, with no account and no server unless you bring your own.
 
-thingGLANCE is the fourth GLANCE app (dayGLANCE is orange, lastGLANCE green, lifeGLANCE purple, this one sky blue). It is **not** a home inventory. It tracks the handful of things you own that carry dates: when the warranty lapses, when a plan renews, when security updates stop, and when you said you would replace it.
+Part of the **GLANCE family**: focused, standalone apps connected through a shared intent protocol. See also [dayGLANCE](https://github.com/krelltunez/dayGLANCE) (today), [lastGLANCE](https://github.com/krelltunez/lastGLANCE) (recent upkeep), thingGLANCE (what's next for your things), and [lifeGLANCE](https://github.com/krelltunez/lifeGLANCE) (your whole timeline).
 
 [<img src="docs/badges/google-play.png" alt="Get it on Google Play" height="60">](https://play.google.com/store/apps/details?id=com.thingglance.app) [<img src="docs/badges/app-store.svg" alt="Download on the App Store" height="60">](https://apps.apple.com/us/app/thingglance-warranty-subs/id6836193407)
 
@@ -13,69 +13,176 @@ thingGLANCE is the fourth GLANCE app (dayGLANCE is orange, lastGLANCE green, lif
 
 ![thingGLANCE's Glance page: the dates that need a decision, the next 12 months, and the fleet by how much life is left](docs/screenshots/hero.png)
 
-## What it does
+thingGLANCE is a progressive web app that answers one question: *what's next for my things, and does any of it need a decision now?* It is **not** a home inventory: no serial-number spreadsheets, no receipts to scan. It tracks the handful of things that carry dates, and what they cost.
 
-| Screen | What it answers |
-| --- | --- |
-| **Glance** | "Is there anything I should be thinking about?" A queue of decisions, a 12-month strip, the fleet by how much life is left, plan charges month by month, and an upgrade fund. |
-| **Horizon** | Every thing as a lane on one time axis: coverage bars, the support window (dashed when it is an estimate), your planned replacement, renewals. Plus the same dates as an agenda. |
-| **Things** | Cards with a life-left ring, verdict (Prime / Solid / Watch / Replace soon / Past its window), coverage and the next date. |
-| **Plans** | Every subscription, what it normalises to per month and year, a 12-month charge forecast, and a "review before it renews" flag. |
+It has four pages:
+- **Glance**: what needs a decision, the next 12 months, the fleet by how much life is left, plan charges month by month, and an upgrade fund.
+- **Horizon**: every thing as a lane on one time axis (coverage, the support window, renewals, your planned replacement), or the same dates as an agenda.
+- **Things**: each thing with a life-left ring, a verdict, its coverage and its next date.
+- **Plans**: every subscription, what it costs a month and a year, and what will leave your account over the next 12 months.
 
-Ideas that are in and worth a look:
+---
 
-- **The decision queue.** Each dated event enters the queue inside its own lead window (a warranty 45 days out, end of support six months out, an annual renewal a month out, a trial ten days out). Clear it when you have decided, or send it to dayGLANCE as a task. Monthly plans stay quiet unless you flag them for review.
-- **Web lookup.** Type a product name and the form fills in: photo, specs and release date from Wikipedia, end of security updates from [endoflife.date](https://endoflife.date). Both are public, key-less, CORS-enabled APIs, so there is no proxy and nothing store-unfriendly. Where a maker has not published an end date, the app estimates one from their usual support window and labels it as an estimate.
-- **Upgrade fund.** "Set aside $X a month and every replacement is paid for the day it is due": each thing's price spread over the months it has left.
-- **Cost of ownership.** Per day so far, and per day if you keep it as long as planned. Retired things keep their final number (minus what you sold them for).
-- **T-minus notation.** `T-12d` before a date, `T+19d` after it.
-- **Keyboard shortcuts** at any screen size, a phone with a keyboard included: `J` / `K` to step through the dates, `X` to mark one done, `Enter` to open it, `N` to add a thing, `/` or `⌘K` to search, `1` to `4` for the pages, `?` for the list. They are the Stream Deck's actions on keys, and they keep out of the way while you type ([docs/keyboard.md](docs/keyboard.md)).
-- **Sample data** that is always relative to today, never syncs, and becomes real the moment you edit it.
+## iPhone & iPad App
 
-## Run it
+thingGLANCE is available on the **App Store** for iPhone and iPad. It is the full thingGLANCE experience with native integrations, a one-time purchase with nothing to unlock inside it.
+
+[<img src="docs/badges/app-store.svg" alt="Download on the App Store" height="50">](https://apps.apple.com/us/app/thingglance-warranty-subs/id6836193407)
+
+The iOS app adds what only makes sense on an iPhone or iPad:
+
+| Feature | Details |
+|---|---|
+| 🏠 **Home Screen widgets** | Needs a decision, Next up, a single thing with its life-left ring, plan charges for the next 30 days, and Add a thing. Clear a date with one tap |
+| 🔒 **Lock Screen and Control Center** | Lock Screen widgets for how many dates are waiting and the next one counted down, and an Add a thing control in Control Center (iOS 18) |
+| 🗣️ **Siri, Spotlight and Shortcuts** | Ask what's next, settle a date, add a thing, or open what needs a decision. Asking and settling run without opening the app (iOS 17) |
+| 🔔 **Actionable reminders** | A heads-up when a date enters its window and one last call closer in. "Done with this" or "Send to dayGLANCE" right from the notification |
+| 📤 **Share sheet and quick actions** | Share a product page from Safari or any other app to start a new thing, and long-press the app icon for shortcuts |
+| 🔑 **Keychain** | Your vault credentials and encryption key live in the device Keychain, not in web storage |
+
+---
+
+## Android App
+
+A native Android app is available on Google Play and as a direct APK download. The Google Play build is a commercial binary that supports continued development.
+
+[<img src="docs/badges/google-play.png" alt="Get it on Google Play" height="50">](https://play.google.com/store/apps/details?id=com.thingglance.app)
+
+[**Download APK from Releases →**](../../releases)
+
+[**Get it on Obtainium →**](https://github.com/ImranR98/Obtainium)
+<br> *Just point Obtainium to `krelltunez/thingGLANCE`!*
+
+### Play or sideload?
+
+The two builds are the same app with every feature on: there is no paywall in either. The Play build is the paid copy, and its **Settings → About** says *Bought on Google Play*. The sideload APK is free and says nothing of the kind.
+
+They are signed with different keys, so Android cannot update one into the other. Switching needs an uninstall, and **uninstalling erases local data**: export a backup first (**Settings → Data**), or connect [GLANCEvault](#sync--storage) before you switch.
+
+### Verifying the APK
+
+Every release publishes `SHA256SUMS.txt` next to the APK:
 
 ```bash
-npm ci
-npm ci --prefix stream-deck-plugin  # the plugin is a package of its own; npm test runs its tests too
-npm run dev        # http://localhost:5190
-npm run lint       # zero warnings allowed
-npm test           # unit tests, the app's and the Stream Deck plugin's
-npx tsc -b         # type-check
-npm run build      # production build + service worker
-npm run audit      # npm audit over both lockfiles, against the triaged list (CI runs it)
-npm run audit:deprecated  # deprecated package versions, the same way
-npm run test:e2e   # two browsers against a real vault (see End-to-end test below)
-npm run gen:icons  # re-render the PWA icons from public/icons/*.svg
+sha256sum -c --ignore-missing SHA256SUMS.txt   # run in the folder you downloaded into
 ```
 
-The other builds, each with its own doc:
+The Android app ships the full web app in a WebView with native enhancements that aren't possible in a browser:
+
+| Feature | Details |
+|---|---|
+| 🏠 **Home screen widgets** | Needs a decision (scrolls, with clear and send-to-dayGLANCE buttons), Next up, a single thing with its life-left ring, plan charges for the next 30 days, and Add a thing |
+| ⚡ **Quick Settings tiles** | A "Needs a decision" tile with a live count of what's waiting, and an "Add a thing" tile |
+| 🔔 **Background reminders** | A heads-up when a date enters its window and one last call closer in, even when the app is closed, with "Done with this" and "Send to dayGLANCE" on the notification |
+| 🔄 **Background refresh** | A few times a day the app syncs with your vault without opening, so widgets and reminders stay current with what changed on other devices |
+| 📤 **Share and app shortcuts** | Share a product page from any app to start a new thing, and long-press the icon for Add a thing, Add a plan or Needs a decision |
+| 🔗 **Native intents** | Hand dates to dayGLANCE through the GLANCE intents protocol, drive thingGLANCE from Tasker and other automation apps, and see it on GLANCElauncher's planning page |
+| 🔑 **Android Keystore** | Your vault credentials and encryption key are encrypted with a key held by the Android Keystore |
+
+| Glance | Needs a decision |
+|:-:|:-:|
+| ![thingGLANCE's Glance page on Android](store-assets/play/phone/1-glance.png) | ![The dates that need a decision, on Android](store-assets/play/phone/2-decide.png) |
+
+| Horizon | Widgets |
+|:-:|:-:|
+| ![The Horizon on Android](store-assets/play/phone/3-horizon.png) | ![thingGLANCE's home screen widgets on Android](store-assets/play/phone/7-widgets.png) |
+
+---
+
+## Desktop App (macOS, Windows, Linux)
+
+thingGLANCE runs as a desktop app on macOS, Windows and Linux. The direct downloads are free, with every feature on.
+
+[**Download for macOS, Windows or Linux from Releases →**](../../releases)
+
+| Platform | Download | Notes |
+|---|---|---|
+| macOS | `.dmg` (or `.zip`), Apple silicon and Intel | |
+| Windows | `Setup .exe` | Not code-signed yet, so SmartScreen may warn at first launch: **More info → Run anyway** |
+| Linux | `AppImage` or `.deb`, x64 and arm64 | `thingglance://` links work once the app is installed from the `.deb`, or the AppImage is integrated (appimaged, Gear Lever) |
+
+The desktop app adds what makes sense on a computer:
+
+| Feature | Details |
+|---|---|
+| 📌 **Menu bar and tray** | What needs a decision, what's coming up and plan charges for the next 30 days, one click away, with **Done with this** right there and a search over your things (macOS menu bar, Windows tray; a menu on Linux) |
+| 🔔 **Reminders** | Dates as system notifications, even with the window closed; on macOS, **Done with this** and **Send to dayGLANCE** from the notification |
+| 🌙 **Runs in the background** | Closing the window keeps reminders coming; optional **Open at login** |
+| ⌨️ **Global shortcuts** | Record one to open the tray popup or show the window from anywhere |
+| 🔗 **`thingglance://` links** | Open a thing, a plan or a page from anywhere |
+| 🏠 **Vaults on your network** | The app makes its own requests, so a self-hosted vault needs no allowed origin for it; one on your own network is reached once you allow its address |
+| 🔑 **Secure storage** | Your vault credentials in the macOS Keychain, the Windows credential store or the Linux keyring |
+| 🤖 **AI assistants (MCP)** | Let Claude or another MCP assistant read your things and plans, and with your say-so add and change them; off by default ([below](#ai-assistants-and-stream-deck-desktop)) |
+| 🎛️ **Stream Deck** | Keys and dials for what needs a decision, how many are waiting, what's coming up, plan charges, a single thing and Add a thing, with the plugin from Releases |
+
+The direct downloads update themselves: a newer release is downloaded in the background and installed when the app restarts (a `.deb` asks for your password through `apt` when you choose to restart). **Settings → About** has the switch and a manual check. Releasing is described in [docs/desktop.md](docs/desktop.md#releasing).
+
+---
+
+## Features
+
+### Things
+
+- **Life left**: each thing gets a ring and a bar for how much of its window is left, with marks where coverage and support end
+- **Verdicts you can read in one look**: Prime, Solid, Watch, Replace soon, or Past its window
+- **Web lookup**: type a product name and the form fills in a photo, specs and release date from Wikipedia, and the end of security updates from [endoflife.date](https://endoflife.date). Where a maker has not published an end date, the app estimates one from their usual support window and says it is an estimate
+- **Coverage**: the manufacturer's warranty, extended cover and anything else that ends, each on the thing's timeline
+- **Planned replacement**: say when you mean to replace it, and the date is tracked like any other
+- **Cost of ownership**: per day so far, and per day if you keep it as long as planned. Retired things keep their final number, less what you sold them for
+- **Upgrade fund**: what to set aside each month so every replacement is paid for the day it is due
+
+### Plans
+
+- **Subscriptions, memberships and service plans**: weekly, monthly, quarterly or yearly, normalised to what they cost a month and a year
+- **Charges month by month**: what will actually leave your account over the next 12 months
+- **Trials**: flagged before they convert
+- **Review before it renews**: mark a plan for review and you are reminded ahead of each renewal, with what you would get back by cancelling
+- **Fixed terms**: a lease or installments end on their last payment, not renew forever
+
+### Everywhere
+
+- **Needs a decision**: each date lands in the queue inside its own lead window (a warranty 45 days out, end of support six months out, an annual renewal a month out, a trial ten days out). Clear it when you have decided, or send it to dayGLANCE as a task
+- **T-minus countdowns**: `T-12d` before a date, `T+19d` after it
+- **Household**: say who each thing belongs to, who pays for each plan and who deals with each date. Reminders go to the person who deals with it, and a private item is seen only by its owner, on any device
+- **Keyboard shortcuts** at any screen size, a phone with a keyboard included: `J` / `K` to step through the dates, `X` to mark one done, `N` to add a thing, `/` or `⌘K` to search, `1` to `4` for the pages, `?` for the list ([docs/keyboard.md](docs/keyboard.md))
+- **Sample data** to try it with, always relative to today. Samples never sync, and editing one makes it yours
+- **Cloud sync** through GLANCEvault, a sync server you host, always end-to-end encrypted
+- **PWA**: installable, works offline, auto-updates
+- **Light, dark and system themes**, and one currency of your choice for every amount
+- **Languages**: English for now. Every word is in one catalog, so a language is one file to add ([docs/i18n.md](docs/i18n.md))
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| UI | React 19, Tailwind CSS, Lucide icons |
+| Local storage | Dexie (IndexedDB) |
+| Sync | `@glance-apps/sync` (GLANCEvault engine) |
+| Intents | `@glance-apps/intents` |
+| Build | Vite 8, TypeScript |
+| PWA | vite-plugin-pwa (Workbox) |
+| Mobile | Capacitor 8 (Android + iOS) |
+| Desktop | Electron |
+| Container | nginx (production), Docker |
+
+---
+
+## Quick Start
+
+Use the hosted version at [thingglance.app](https://thingglance.app), or self-host with Docker. thingGLANCE is configured entirely in the app: there are no environment variables to set.
+
+### Self-host with Docker
 
 ```bash
-./build-android.sh      # a debug APK (needs JDK 21 and the Android SDK; see docs/android.md)
-npm run build:ios       # build and sync into ios/, then open it in Xcode (needs a Mac; see docs/ios.md)
-npm run test:ios        # the Swift package the iPhone app and its widgets share
-npm run dev:electron    # the desktop app, with hot reload, on port 5193
-npm run build:electron  # its installers for this OS, in dist-app/ (see docs/desktop.md)
-npm run build --prefix stream-deck-plugin  # the Stream Deck plugin (see docs/stream-deck.md)
+docker run -d \
+  -p 3000:80 \
+  --restart unless-stopped \
+  ghcr.io/krelltunez/thingglance:latest
 ```
 
-## The desktop app
-
-The same app in a window of its own, on macOS, Windows and Linux.
-
-- **No setup for sync.** The desktop app makes its own requests, so a self-hosted vault needs no entry for it in its allowed origins. A vault on your own network (or this computer) is reached once you allow that address, in a dialog the app shows the first time.
-- **Reminders with the window closed.** The app stays in the menu bar or tray. On macOS a reminder has "Done with this" and "Send to dayGLANCE" buttons.
-- **A tray popup** with what wants a decision, what is coming up, and a search over your things. It can have a global shortcut.
-- **`thingglance://` links** open the app at a thing, a plan or a view.
-- **Your vault token and key are kept in the system's keystore** (the macOS Keychain, Windows DPAPI, the Linux secret service).
-- **An MCP server for an AI assistant**, off until you turn it on in Settings, Integrations: "what should I cancel?", "what is out of support?", "I just bought a Pixel 9, add it". It listens on this computer only, changes need a second switch, nothing can be deleted, and every change can be undone ([docs/mcp.md](docs/mcp.md)).
-- **A Stream Deck plugin**, off until you turn it on in Settings, Integrations. Keys for the dates waiting on a decision (tap for the next, hold to mark it done), how many are waiting, what is coming up, your plan charges for the next 30 days, any one thing, and adding a thing. On a Stream Deck + the queue and what is coming up go on a dial. It listens on this computer only ([docs/stream-deck.md](docs/stream-deck.md)). The packed plugin is attached to each release.
-
-The direct downloads are on the [releases page](https://github.com/krelltunez/thingGLANCE/releases). The Windows installer, the macOS app and the Linux AppImage update themselves: a new release is downloaded in the background and installed when you restart or quit, and **Settings › About** has the switch and a manual check. The `.deb` does the same up to the install: **Restart to update** hands the new package to `apt`, so your system asks for your password. It never installs on its own when you quit. On Linux the tray is a menu, and an AppImage handles `thingglance://` links only once it is integrated with the desktop.
-
-## Self-hosting
-
-Use the hosted version at [thingglance.app](https://thingglance.app), or run your own copy. thingGLANCE is a static web app, so the image is nginx and files: no Node process, no database, nothing to configure in the container. Your data lives in the browser and, if you connect one, in your GLANCEvault.
+Or with Docker Compose:
 
 ```yaml
 services:
@@ -86,24 +193,70 @@ services:
     restart: unless-stopped
 ```
 
-Or build it yourself with `docker compose up -d --build`. The container answers `GET /healthz` for health checks.
+Available at `http://localhost:3000`. The image is nginx and static files: no Node process, no database. The container answers `GET /healthz` for health checks.
 
-Three things to get right when it sits behind your own domain:
+Behind your own domain:
 
-- **HTTPS.** The service worker, install prompt and encryption all need a secure context. Terminate TLS at your reverse proxy.
-- **Your vault must allow it.** Add the app's address (for example `https://things.example.com`) to the vault's `GLANCEVAULT_ALLOWED_ORIGINS`, and `thingglance` to `GLANCEVAULT_ALLOWED_APPS`. A vault served over plain HTTP cannot be reached from an HTTPS page. See [Allowing thingGLANCE on your vault](#allowing-thingglance-on-your-vault) if the app still says it is not listed.
-- **Do not buffer the vault's event stream.** Live updates arrive over `GET /events` on the vault. If the proxy in front of the *vault* buffers responses, the stream opens and stays silent; Settings → GLANCEvault will say so, and sync falls back to checking every few minutes. For nginx that means `proxy_buffering off;` on that location.
+- **Use HTTPS.** The service worker, the install prompt and encryption all need a secure context. Terminate TLS at your reverse proxy.
+- **Allow it on your vault.** Add the app's address (for example `https://things.example.com`) to the vault's `GLANCEVAULT_ALLOWED_ORIGINS`. See [Allowing thingGLANCE on your vault](#allowing-thingglance-on-your-vault).
+- **Don't buffer the vault's event stream.** Live updates arrive over `GET /events` on the vault. If the proxy in front of the *vault* buffers responses, the stream stays silent and sync falls back to checking every few minutes. For nginx that means `proxy_buffering off;` on that location.
 
-## Sync: GLANCEvault only
+### Self-host (static files)
 
-Unlike its siblings, thingGLANCE has exactly one sync road: **GLANCEvault**, end-to-end encrypted with the same passphrase and per-account salt as the other GLANCE apps. No WebDAV, iCloud or Direct Access.
+```bash
+npm ci
+npm run build
+# Serve the dist/ folder from any static host (nginx, Caddy, Cloudflare Pages, etc.)
+```
 
-- **Vault app name:** `thingglance`. A self-hosted server must list it in `GLANCEVAULT_ALLOWED_APPS` (it is not in the server's default list yet), and the web app's origin must be in `GLANCEVAULT_ALLOWED_ORIGINS`. The connection test reads `/healthz` and says so plainly if the app is not allowed.
-- **Connect** with a GLANCEvault Pro account key (the app enrolls the device) or a self-hosted URL + account id + device token, same as lastGLANCE.
-- **Entities:** `thing`, `coverage`, `subscription`, `decision`, `device`, `owned` (the record that a store install was bought; nothing reads it to allow or refuse anything). Local shape equals sync shape; ids are UUIDs that double as vault entity ids; every entity carries a `kind`.
-- **Household.** Track things for everyone in the house, whether or not they use the app. The member list is the shared `glance-users` vault app, the same roster the other apps read and write, and it syncs whenever the vault is connected. A thing has an owner (or belongs to the household) and someone who deals with it; a plan has a payer and can cover several things and people. Saying "This is me" on a device makes that member a user. A filter in the header shows one member's things or everyone's, and a thing or plan can be marked private, which hides it on everyone else's devices (it is not separately encrypted). See [docs/household-members.md](docs/household-members.md).
-- **Live updates.** The app holds the vault's `/events` stream open while it is visible and syncs the moment another device writes (on Android a native reader does the holding). Polling (every five minutes, on focus, and three seconds after a local write) keeps running underneath as the backstop.
-- **Intents** go over the vault's `intents` endpoints, always encrypted. thingGLANCE emits `create` (source app `app.thingglance`, `source_entity_id` = the horizon event key) and consumes the `notify` that comes back, so completing the task in dayGLANCE clears the item here on every device. Before each poll it announces what its intents package accepts (an encrypted capability record on the vault, one per device), so senders only use newer fields once every recent thingGLANCE device can read them.
+### Build from Source
+
+```bash
+npm ci
+npm ci --prefix stream-deck-plugin   # the Stream Deck plugin is a package of its own
+npm run dev        # Vite dev server at http://localhost:5190
+npm run build      # Production build -> dist/
+npm run lint       # ESLint
+npm test           # Unit tests
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has every check CI runs.
+
+### Mobile apps (Android & iOS)
+
+Native Android and iOS apps are built from the same web build with [Capacitor](https://capacitorjs.com/):
+
+```bash
+./build-android.sh     # a debug APK (needs JDK 21 and the Android SDK)
+npm run build:ios      # build and sync into ios/, then open it in Xcode (requires macOS)
+```
+
+The details are in [docs/android.md](docs/android.md) and [docs/ios.md](docs/ios.md).
+
+### Desktop app (Electron)
+
+The desktop app is the same web build in an [Electron](https://www.electronjs.org/) shell. Its design is [docs/desktop.md](docs/desktop.md).
+
+```bash
+npm run dev:electron            # the app with hot reload
+npm run build:electron          # installers for this OS -> dist-app/
+npm run build:electron:dir      # the unpacked app only
+npm run test:electron-smoke     # the packaged app's smoke test
+npm run build --prefix stream-deck-plugin   # the Stream Deck plugin
+```
+
+---
+
+## Sync & Storage
+
+All data is stored locally in IndexedDB (via Dexie). Sync is optional and configured in **Settings → GLANCEvault**.
+
+thingGLANCE syncs through one road: [GLANCEvault](https://github.com/glance-apps/glance-vault), a sync server you host (or GLANCEvault Pro), always end-to-end encrypted with the same passphrase as your other GLANCE apps. Connect with a GLANCEvault Pro account key, or with a self-hosted URL, account id and device token.
+
+- **Live updates**: while the app is open it syncs the moment another device writes, with polling underneath as the backstop
+- **Household**: the member list is the shared GLANCE roster, the same one the other GLANCE apps use, so the people you set up in one appear in all of them ([docs/household-members.md](docs/household-members.md))
+- **Encryption**: AES-256-GCM, with a key made from your passphrase. The passphrase never leaves the device, and there is no recovery mechanism, so store it somewhere safe
+- **Sample data never syncs**
 
 ### Allowing thingGLANCE on your vault
 
@@ -128,62 +281,56 @@ docker compose up -d --force-recreate
 
 The allowed origins travel the same road, so the same checks apply to `GLANCEVAULT_ALLOWED_ORIGINS`. Only the web app and the PWA need an origin allowed (`https://thingglance.app` for the hosted one): the Android and desktop apps make their own requests.
 
-### End-to-end test
+---
 
-`npm run test:e2e` drives two browser contexts against a real vault: connect, passphrase (and a wrong one), create / edit / delete across devices, live push, the shared roster, and the intent round-trip. Setup is in the header of [e2e/vault-sync.mjs](e2e/vault-sync.mjs). dayGLANCE itself is not in the loop; the script plays its part.
+## Integrations
 
-## Built for what comes next
+Integrations travel over the GLANCE intents protocol, through your own GLANCEvault, always encrypted. Configure them in **Settings → Integrations**.
 
-```
-src/
-  core/        Pure domain logic. No React, no Dexie, no DOM.
-               types · dates · money · health (lifecycle, verdict, fund) ·
-               horizon (events, queue) · snapshot · reminders · links ·
-               shortcuts
-  locales/     One translation.json per language; core/text.ts and i18n.ts read them
-  db/          Dexie tables, the one write path (queries.ts), samples, backup
-  sync/        Vault config, engine wiring, connect / test, the sync manager
-  multiuser/   glance-users roster engine + device-local preferences
-  intents/     Vault transport, key store, emit (create) and receive (notify),
-               and handleIntent(): the one door for writes from outside
-  lookup/      Wikipedia + endoflife.date behind one lookupProduct()
-  native/      platform.ts: the single place that knows which shell this is;
-               capacitor.ts and desktopShell.ts hand each shell's pieces to the app
-  tray/        The desktop tray popup: the same bundle, drawn from the snapshot
-  mcp/         What the desktop's MCP tools read and change, answered by the page
-  headless/    Android's background refresh: the same bundle with no screen
-  state/       React glue: live data context, UI context, settings, toasts
-  views/       Glance, Horizon, Things, Plans
-  components/  Kit (ui.tsx), domain parts, detail drawer, forms, settings
-electron/      The desktop app's main process and preload (docs/desktop.md)
-stream-deck-plugin/  The Stream Deck plugin, a package of its own (docs/stream-deck.md)
-android/       The Android app (docs/android.md)
-ios/           The iPhone and iPad app, its widgets and share extension (docs/ios.md)
-```
+### dayGLANCE
 
-- **Widgets, the tray popup, the Stream Deck and GLANCElauncher** read one object: `buildSnapshot()` in [src/core/snapshot.ts](src/core/snapshot.ts). It is plain JSON (counts, burn, the queue, upcoming events, per-thing verdicts) and versioned ([docs/snapshot.md](docs/snapshot.md)). Settings → Integrations shows the live one and copies it.
-- **Only the page touches the data.** The desktop's main process never opens the database or runs sync: the tray, the reminders and the Stream Deck are drawn from the payload the window pushes, and the MCP server asks the page for every answer. Anything outside the page changes data only by queueing a write the page applies.
-- **Native shells** plug in at the seams listed in [docs/shells.md](docs/shells.md): what the shell is ([src/native/platform.ts](src/native/platform.ts), which also keeps the service worker out of non-browser shells), its own network transport, its keystore, links, outside writes, the snapshot and reminders. `vite --mode electron` builds without the PWA plugin.
-- **Links and outside writes** each have one door, documented in [docs/links-and-intents.md](docs/links-and-intents.md). `thingglance://` links only navigate and all go through one router; writes from a widget, the launcher, the tray, a Stream Deck key or an MCP tool go through one handler that applies each exactly once. The web app accepts the same links as `/?link=thing/<id>`.
-- **Lookup providers** sit behind `lookupProduct()`, so a native build can add richer sources without touching the form.
+thingGLANCE can send a date to [dayGLANCE](https://github.com/krelltunez/dayGLANCE) as a task: from the queue, a widget or a reminder. Completing the task in dayGLANCE clears the date here, on every device.
 
-## Not done yet
+### AI assistants and Stream Deck (desktop)
 
-Deliberately out of scope for now: translations (every string is in a catalog and a language is one file to add, but only English ships; see [docs/i18n.md](docs/i18n.md)), currency conversion (one currency for everything), and receipt or photo attachments.
+In the desktop app, **Settings → Integrations → On this computer**. Both are off by default and listen on this computer only (127.0.0.1), never on the network.
 
-There is no billing: thingGLANCE is a one-time purchase in the stores, with nothing inside it to unlock.
+- **AI assistants (MCP).** Lets Claude or another MCP assistant read your things, plans and dates: "what should I cancel?", "what is out of support?". **Allow changes** is a second switch that lets it add things, plans and coverage, edit them, and settle a date ("I just bought a Pixel 9, add it"). It can never delete anything, makes at most 30 changes a minute, and every change it made this session can be undone from Settings or the tray menu. On macOS and Windows, **Set up Claude Desktop** adds thingGLANCE to Claude Desktop in one click; for Claude Code, Settings gives the command to copy. The tools are listed in [docs/mcp.md](docs/mcp.md).
+- **Stream Deck.** Turn it on, then install `com.thingglance.streamdeck.streamDeckPlugin` from [Releases](../../releases) (Stream Deck 7.1 or later). Six actions: **Queue** (the dates waiting on a decision, one at a time; tap for the next, hold to mark it done), **Waiting** (how many), **Coming up**, **Charges** (the next 30 days), a chosen **Thing** and **Add a thing**. On a Stream Deck + dial, turn Queue or Coming up to move through them and push to act. See [docs/stream-deck.md](docs/stream-deck.md).
+
+### Automation
+
+**Android.** Tasker and other automation apps can add things, plans and coverage, clear a date or send it to dayGLANCE, read the current state, and open the app, through `app.thingglance.*` intents. Off until you turn it on in Settings. See [docs/tasker.md](docs/tasker.md).
+
+**GLANCElauncher.** With thingGLANCE installed, the GLANCE family's home screen gets a planning page for your things, with "Done with this" and "Send to dayGLANCE" on each date. See [docs/launcher.md](docs/launcher.md).
+
+**iPhone and iPad.** The same verbs are App Shortcuts, so they work in Siri, Spotlight and the Shortcuts app with nothing to set up: ask what's next, settle a date, add a thing, or open what needs a decision. Requires iOS 17.
+
+---
+
+## Data & Backups
+
+- **Export**: download a full JSON backup at any time from **Settings → Data**. It holds everything except sample data
+- **Import**: restore from a backup file. Importing merges item by item, newest wins, so it never rolls anything back
+- **Sample data**: explore with a realistic set of things and plans, and remove it from **Settings → Data** when you are ready
+
+---
+
+## Privacy
+
+thingGLANCE has no backend, no analytics, and no accounts. All data is stored locally on your device. Sync goes only to a GLANCEvault you choose, where it is end-to-end encrypted so the server never sees plaintext. The web lookup sends only the product name you type, and only when you use it, to Wikipedia and endoflife.date. On the desktop, an AI assistant you connect (off by default) sends what it reads to the company that runs it, under that company's terms. See the [privacy policy](https://www.glance-apps.com/thingglance/privacy).
 
 ---
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the app locally, the checks a pull request has to pass, the project's rules, and how to report bugs or security issues.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the app locally, project structure, pull request guidelines, and how to report bugs or security issues.
 
 ---
 
 ## License
 
-The source code is [MIT-licensed](LICENSE): free to build, self-host, modify, and distribute. The web app is free to use, [hosted](https://thingglance.app) or [self-hosted](#self-hosting), and free builds are on the [releases page](../../releases): the desktop apps, a sideload APK for Android (with `SHA256SUMS.txt` to check it against), and the Stream Deck plugin.
+The source code is [MIT-licensed](LICENSE): free to build, self-host, modify, and distribute. The web app is free to use, [hosted](https://thingglance.app) or [self-hosted](#quick-start), and free builds are on the [releases page](../../releases): the desktop apps, a sideload APK for Android (with `SHA256SUMS.txt` to check it against), and the Stream Deck plugin.
 
 The paid Google Play / App Store builds are a convenience distribution that funds development: you're paying for the packaged, signed, auto-updating binary, not the code.
 

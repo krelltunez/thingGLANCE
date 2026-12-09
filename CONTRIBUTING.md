@@ -57,13 +57,38 @@ If you're adding non-trivial logic (dates, costs, renewals, reminders, sync), ad
 
 ## Project structure
 
-The README's [Built for what comes next](README.md#built-for-what-comes-next) section maps the folders. In short:
+```
+src/
+  core/        Pure domain logic. No React, no Dexie, no DOM.
+               types · dates · money · health (lifecycle, verdict, fund) ·
+               horizon (events, queue) · snapshot · reminders · links ·
+               shortcuts
+  locales/     One translation.json per language; core/text.ts and i18n.ts read them
+  db/          Dexie tables, the one write path (queries.ts), samples, backup
+  sync/        Vault config, engine wiring, connect / test, the sync manager
+  multiuser/   glance-users roster engine + device-local preferences
+  intents/     Vault transport, key store, emit (create) and receive (notify),
+               and handleIntent(): the one door for writes from outside
+  lookup/      Wikipedia + endoflife.date behind one lookupProduct()
+  native/      platform.ts: the single place that knows which shell this is;
+               capacitor.ts and desktopShell.ts hand each shell's pieces to the app
+  tray/        The desktop tray popup: the same bundle, drawn from the snapshot
+  mcp/         What the desktop's MCP tools read and change, answered by the page
+  headless/    Android's background refresh: the same bundle with no screen
+  state/       React glue: live data context, UI context, settings, toasts
+  views/       Glance, Horizon, Things, Plans
+  components/  Kit (ui.tsx), domain parts, detail drawer, forms, settings
+electron/      The desktop app's main process and preload (docs/desktop.md)
+stream-deck-plugin/  The Stream Deck plugin, a package of its own (docs/stream-deck.md)
+android/       The Android app (docs/android.md)
+ios/           The iPhone and iPad app, its widgets and share extension (docs/ios.md)
+```
 
-- `src/core/` is the domain logic, pure TypeScript: dates, costs, the horizon and the queue, reminders, links, keyboard shortcuts, and the snapshot every other surface reads.
-- `src/db/` is the local database. Every change to data goes through `src/db/queries.ts`.
-- `src/views/` and `src/components/` are the screens and their parts.
-- `electron/`, `android/`, `ios/` and `stream-deck-plugin/` are the desktop app, the phone and tablet apps, and the Stream Deck plugin.
-- `docs/` explains each part in depth. Read the doc for the area you're changing before you start.
+- **Widgets, the tray popup, the Stream Deck and GLANCElauncher** read one object: `buildSnapshot()` in [src/core/snapshot.ts](src/core/snapshot.ts). It is plain JSON (counts, burn, the queue, upcoming events, per-thing verdicts) and versioned ([docs/snapshot.md](docs/snapshot.md)). Settings → Integrations shows the live one and copies it.
+- **Only the page touches the data.** The desktop's main process never opens the database or runs sync: the tray, the reminders and the Stream Deck are drawn from the payload the window pushes, and the MCP server asks the page for every answer. Anything outside the page changes data only by queueing a write the page applies.
+- **Native shells** plug in at the seams listed in [docs/shells.md](docs/shells.md): what the shell is ([src/native/platform.ts](src/native/platform.ts), which also keeps the service worker out of non-browser shells), its own network transport, its keystore, links, outside writes, the snapshot and reminders. `vite --mode electron` builds without the PWA plugin.
+- **Links and outside writes** each have one door, documented in [docs/links-and-intents.md](docs/links-and-intents.md). `thingglance://` links only navigate and all go through one router; writes from a widget, the launcher, the tray, a Stream Deck key or an MCP tool go through one handler that applies each exactly once. The web app accepts the same links as `/?link=thing/<id>`.
+- **Lookup providers** sit behind `lookupProduct()`, so a native build can add richer sources without touching the form.
 
 If you're looking for a specific feature, searching for its text in `src/locales/en/translation.json` and then for the key in `src/` is faster than browsing.
 

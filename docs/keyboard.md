@@ -19,6 +19,7 @@ Besides those, the family's own: `?` lists the keys, `Escape` closes the top lay
 - **`src/core/shortcuts.ts` decides** which action a key press is, from the key, its modifiers and what is on screen. Pure, and tested in `shortcuts.test.ts`, which also holds the list the app shows to the keys that work.
 - **`src/components/useShortcuts.ts` acts on it**: one `keydown` listener for the whole app, at every width.
 - **The selected date is the focus.** `J` and `K` move the focus from one date row to the next (`EventRow` marks them with `data-date-row`), so `Enter` opens a date by being a button and a screen reader follows along. There is no second cursor to keep in step. With nothing selected, `J` starts at the top and `K` at the bottom.
+- **A page with no dates says so.** `J` or `K` where there is nothing to step through (the Glance with nothing waiting on a decision, the Things and Plans pages) shows a toast, once while it is on screen, that offers the Horizon, where every date ahead is. The deck's Queue key shows "All clear" in the same case.
 - **After `X`** the row leaves the queue and the next one takes the focus, so `X` can be pressed down the list. A held `X` does nothing more: one date per press, as on the deck.
 
 ## The rules

@@ -298,7 +298,11 @@
       "plan": "That plan is not on this device",
       "date": "That date is not on this device"
     },
-    "goneBody": "It may have been removed, or it may be private to someone else."
+    "goneBody": "It may have been removed, or it may be private to someone else.",
+    "nothingToSelect": "Nothing to select",
+    "nothingToSelectGlance": "Nothing needs a decision. Every date ahead is on the Horizon.",
+    "nothingToSelectHere": "J and K step through the dates on the Glance and the Horizon.",
+    "openHorizon": "Open the Horizon"
   },
   "language": {
     "label": "Language",
@@ -629,7 +633,7 @@
       "pages": "Pages",
       "actions": "Actions"
     },
-    "datesHint": "On the Glance and the Horizon. Done works on a date that needs a decision, and can be undone.",
+    "datesHint": "On the Glance, the dates that need a decision; on the Horizon, every date ahead. Done works on a date that needs a decision, and can be undone.",
     "row": {
       "next": "Next date",
       "previous": "Previous date",

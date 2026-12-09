@@ -183,7 +183,7 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run
 
 ## License
 
-The source code is [MIT-licensed](LICENSE): free to build, self-host, modify, and distribute. The web app is free to use self-hosted (see [Self-hosting](#self-hosting)), and the desktop downloads and the Stream Deck plugin are free on the [releases page](../../releases).
+The source code is [MIT-licensed](LICENSE): free to build, self-host, modify, and distribute. The web app is free to use self-hosted (see [Self-hosting](#self-hosting)), and free builds are on the [releases page](../../releases): the desktop apps, a sideload APK for Android (with `SHA256SUMS.txt` to check it against), and the Stream Deck plugin.
 
 The paid Google Play / App Store builds are a convenience distribution that funds development: you're paying for the packaged, signed, auto-updating binary, not the code.
 

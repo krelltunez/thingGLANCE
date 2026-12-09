@@ -25,7 +25,7 @@ It has four pages:
 
 ## iPhone & iPad App
 
-thingGLANCE is available on the **App Store** for iPhone and iPad. It is the full thingGLANCE experience with native integrations, a one-time purchase with nothing to unlock inside it.
+thingGLANCE is available on the **App Store** for iPhone and iPad. It is the full thingGLANCE experience with native integrations, a one-time purchase with nothing to unlock inside it, and one purchase covers your iPhone, iPad and Mac.
 
 [<img src="docs/badges/app-store.svg" alt="Download on the App Store" height="50">](https://apps.apple.com/us/app/thingglance-warranty-subs/id6836193407)
 
@@ -67,6 +67,18 @@ Every release publishes `SHA256SUMS.txt` next to the APK:
 sha256sum -c --ignore-missing SHA256SUMS.txt   # run in the folder you downloaded into
 ```
 
+The APK is signed with this certificate. Any APK claiming to be thingGLANCE with a different fingerprint was not built by us:
+
+```
+SHA-256: A9:74:4A:20:DA:E3:6A:12:8D:E2:A2:BA:76:45:98:26:F5:53:C8:7A:22:9C:81:86:26:88:51:CD:C1:10:90:C1
+```
+
+```bash
+apksigner verify --print-certs thingglance.apk
+```
+
+(The Play copy is re-signed by Google Play App Signing, so it legitimately shows a *different* fingerprint. That is itself a way to tell the two apart.)
+
 The Android app ships the full web app in a WebView with native enhancements that aren't possible in a browser:
 
 | Feature | Details |
@@ -91,9 +103,11 @@ The Android app ships the full web app in a WebView with native enhancements tha
 
 ## Desktop App (macOS, Windows, Linux)
 
-thingGLANCE runs as a desktop app on macOS, Windows and Linux. The direct downloads are free, with every feature on.
+thingGLANCE runs as a desktop app on macOS, Windows and Linux. The direct downloads are free, with every feature on. On a Mac it is also on the **Mac App Store**, where the one purchase that covers your iPhone and iPad covers your Mac too.
 
 [**Download for macOS, Windows or Linux from Releases →**](../../releases)
+
+[<img src="docs/badges/app-store.svg" alt="Download on the Mac App Store" height="50">](https://apps.apple.com/us/app/thingglance-warranty-subs/id6836193407)
 
 | Platform | Download | Notes |
 |---|---|---|
@@ -115,7 +129,7 @@ The desktop app adds what makes sense on a computer:
 | 🤖 **AI assistants (MCP)** | Let Claude or another MCP assistant read your things and plans, and with your say-so add and change them; off by default ([below](#ai-assistants-and-stream-deck-desktop)) |
 | 🎛️ **Stream Deck** | Keys and dials for what needs a decision, how many are waiting, what's coming up, plan charges, a single thing and Add a thing, with the plugin from Releases |
 
-The direct downloads update themselves: a newer release is downloaded in the background and installed when the app restarts (a `.deb` asks for your password through `apt` when you choose to restart). **Settings → About** has the switch and a manual check. Releasing is described in [docs/desktop.md](docs/desktop.md#releasing).
+The direct downloads update themselves: a newer release is downloaded in the background and installed when the app restarts (a `.deb` asks for your password through `apt` when you choose to restart). **Settings → About** has the switch and a manual check. The Mac App Store version is updated by the App Store. Releasing is described in [docs/desktop.md](docs/desktop.md#releasing).
 
 ---
 
@@ -295,7 +309,7 @@ thingGLANCE can send a date to [dayGLANCE](https://github.com/krelltunez/dayGLAN
 
 In the desktop app, **Settings → Integrations → On this computer**. Both are off by default and listen on this computer only (127.0.0.1), never on the network.
 
-- **AI assistants (MCP).** Lets Claude or another MCP assistant read your things, plans and dates: "what should I cancel?", "what is out of support?". **Allow changes** is a second switch that lets it add things, plans and coverage, edit them, and settle a date ("I just bought a Pixel 9, add it"). It can never delete anything, makes at most 30 changes a minute, and every change it made this session can be undone from Settings or the tray menu. On macOS and Windows, **Set up Claude Desktop** adds thingGLANCE to Claude Desktop in one click; for Claude Code, Settings gives the command to copy. The tools are listed in [docs/mcp.md](docs/mcp.md).
+- **AI assistants (MCP).** Lets Claude or another MCP assistant read your things, plans and dates: "what should I cancel?", "what is out of support?". **Allow changes** is a second switch that lets it add things, plans and coverage, edit them, and settle a date ("I just bought a Pixel 9, add it"). It can never delete anything, makes at most 30 changes a minute, and every change it made this session can be undone from Settings or the tray menu. In the direct downloads for macOS and Windows, **Set up Claude Desktop** adds thingGLANCE to Claude Desktop in one click (the Mac App Store version links to the setup guide instead); for Claude Code, Settings gives the command to copy. The tools are listed in [docs/mcp.md](docs/mcp.md).
 - **Stream Deck.** Turn it on, then install `com.thingglance.streamdeck.streamDeckPlugin` from [Releases](../../releases) (Stream Deck 7.1 or later). Six actions: **Queue** (the dates waiting on a decision, one at a time; tap for the next, hold to mark it done), **Waiting** (how many), **Coming up**, **Charges** (the next 30 days), a chosen **Thing** and **Add a thing**. On a Stream Deck + dial, turn Queue or Coming up to move through them and push to act. See [docs/stream-deck.md](docs/stream-deck.md).
 
 ### Automation

@@ -8,8 +8,10 @@
 
 import { useEffect, useRef } from 'react'
 import { shortcutFor, typingIn, type ShortcutAction, type ShortcutLayer } from '@/core/shortcuts'
-import { useData } from '@/state/data'
-import { useUI } from '@/state/ui'
+import { tr } from '@/core/text'
+import { useData, type DataValue } from '@/state/data'
+import { toast } from '@/state/toast'
+import { useUI, type UI } from '@/state/ui'
 import { useEventActions } from './useEventActions'
 
 const ROW = '[data-date-row]'
@@ -24,13 +26,33 @@ function focusRow(row: HTMLElement | undefined): void {
   row.scrollIntoView({ block: 'nearest' })
 }
 
-// With no date selected, J starts at the top and K at the bottom.
-function step(by: 1 | -1): void {
+// With no date selected, J starts at the top and K at the bottom. False when
+// the page has no dates to step through.
+function step(by: 1 | -1): boolean {
   const rows = dateRows()
-  if (!rows.length) return
+  if (!rows.length) return false
   const at = rows.indexOf(focusedRow() as HTMLElement)
   const to = at < 0 ? (by > 0 ? 0 : rows.length - 1) : Math.min(rows.length - 1, Math.max(0, at + by))
   focusRow(rows[to])
+  return true
+}
+
+// J or K on a page with no dates says so, rather than doing nothing: the
+// Glance with nothing waiting on a decision, the Things and Plans pages. The
+// Horizon has every date ahead, so the toast offers it when there are any.
+// Once while it is on screen, however often the key is pressed or held.
+const NOTHING_MS = 4200
+let quietUntil = 0
+function nothingToSelect(ui: UI, d: DataValue): void {
+  const now = Date.now()
+  if (now < quietUntil) return
+  const horizon = d.events.length > 0
+  quietUntil = now + NOTHING_MS + (horizon ? 2500 : 0)
+  toast({
+    title: tr('toast.nothingToSelect'),
+    body: ui.view === 'glance' ? tr('toast.nothingToSelectGlance') : tr('toast.nothingToSelectHere'),
+    ...(horizon ? { action: { label: tr('toast.openHorizon'), run: () => ui.setView('horizon') } } : {}),
+  }, NOTHING_MS)
 }
 
 // A date marked done leaves the queue, and its row with it, which drops the
@@ -73,8 +95,8 @@ export function useShortcuts(covered: boolean): void {
     const run = (action: ShortcutAction) => {
       const { ui, d, actions } = latest.current
       switch (action) {
-        case 'next': step(1); break
-        case 'previous': step(-1); break
+        case 'next': if (!step(1)) nothingToSelect(ui, d); break
+        case 'previous': if (!step(-1)) nothingToSelect(ui, d); break
         case 'done': {
           // Only a date in the queue: what the deck's Queue key settles.
           const row = focusedRow()

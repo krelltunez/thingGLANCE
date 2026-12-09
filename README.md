@@ -75,7 +75,7 @@ The direct downloads are on the [releases page](https://github.com/krelltunez/th
 
 ## Self-hosting
 
-thingGLANCE is a static web app, so the image is nginx and files: no Node process, no database, nothing to configure in the container. Your data lives in the browser and, if you connect one, in your GLANCEvault.
+Use the hosted version at [thingglance.app](https://thingglance.app), or run your own copy. thingGLANCE is a static web app, so the image is nginx and files: no Node process, no database, nothing to configure in the container. Your data lives in the browser and, if you connect one, in your GLANCEvault.
 
 ```yaml
 services:
@@ -126,7 +126,7 @@ docker compose up -d --force-recreate
 
 **If household members do not sync**, check that `glance-users` is in the list. A vault that leaves it out still syncs things, but refuses the shared roster for every GLANCE app, and each app quietly keeps only its own copy. thingGLANCE says so under Settings → Household; dayGLANCE and lastGLANCE need a restart after the list is fixed, since they stop trying for the rest of the session.
 
-The allowed origins travel the same road, so the same checks apply to `GLANCEVAULT_ALLOWED_ORIGINS`. Only the web app and the PWA need an origin allowed: the Android and desktop apps make their own requests.
+The allowed origins travel the same road, so the same checks apply to `GLANCEVAULT_ALLOWED_ORIGINS`. Only the web app and the PWA need an origin allowed (`https://thingglance.app` for the hosted one): the Android and desktop apps make their own requests.
 
 ### End-to-end test
 
@@ -183,7 +183,7 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run
 
 ## License
 
-The source code is [MIT-licensed](LICENSE): free to build, self-host, modify, and distribute. The web app is free to use self-hosted (see [Self-hosting](#self-hosting)), and free builds are on the [releases page](../../releases): the desktop apps, a sideload APK for Android (with `SHA256SUMS.txt` to check it against), and the Stream Deck plugin.
+The source code is [MIT-licensed](LICENSE): free to build, self-host, modify, and distribute. The web app is free to use, [hosted](https://thingglance.app) or [self-hosted](#self-hosting), and free builds are on the [releases page](../../releases): the desktop apps, a sideload APK for Android (with `SHA256SUMS.txt` to check it against), and the Stream Deck plugin.
 
 The paid Google Play / App Store builds are a convenience distribution that funds development: you're paying for the packaged, signed, auto-updating binary, not the code.
 

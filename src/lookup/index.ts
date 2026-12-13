@@ -16,6 +16,7 @@ import { findSupport, type SupportInfo } from './endoflife'
 
 export type { SearchHit, SupportInfo }
 export { searchWikipedia, findSupport }
+export { thumbFor } from './thumbnail'
 
 export interface LookupResult {
   name: string

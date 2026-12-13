@@ -9,6 +9,7 @@ import { EVENT_META } from '@/core/horizon'
 import { daysBetween, fmtDay, fmtMonth, today } from '@/core/dates'
 import { cycleShort, money, type ForecastMonth } from '@/core/money'
 import { isIntentsEnabled } from '@/intents/config'
+import { thumbFor } from '@/lookup/thumbnail'
 import { useData } from '@/state/data'
 import { useSettings } from '@/state/settings'
 import { Chip, TBadge } from './ui'
@@ -25,7 +26,7 @@ export function ThingAvatar({ thing, size = 40, className }: { thing: Pick<Thing
       style={{ width: size, height: size }}
     >
       {thing.imageUrl && !broken
-        ? <img src={thing.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-contain p-1" />
+        ? <img src={thumbFor(thing.imageUrl, size)} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-contain p-1" />
         : <Icon size={Math.round(size * 0.48)} strokeWidth={1.7} />}
     </span>
   )

@@ -8,14 +8,17 @@
 //
 //  - script-src 'self': only the bundle's own scripts; no inline script, no eval.
 //  - style-src 'unsafe-inline': React sets inline style attributes.
-//  - img-src data: blob:: icon data URLs and blob previews. The one outside
-//    host is Wikimedia's image server: a thing's photo is the thumbnail the
+//  - img-src data: blob:: icon data URLs and blob previews. The outside hosts
+//    are Wikimedia's two image servers: a thing's photo is the thumbnail the
 //    lookup found (src/lookup/wikipedia.ts), shown with an <img>, which is not
-//    a request the app's own code makes or reads.
+//    a request the app's own code makes or reads. Thumbnails come from
+//    thumb.wikimedia.org and original files from upload.wikimedia.org
+//    (src/lookup/thumbnail.ts); a host Wikimedia moves them to next has to be
+//    added here, or every photo on the desktop is a broken image.
 //  - object-src, base-uri, frame-src 'none': no plugins, no base-tag injection,
 //    no frames.
 
-export const IMAGE_HOSTS = ['https://upload.wikimedia.org'];
+export const IMAGE_HOSTS = ['https://upload.wikimedia.org', 'https://thumb.wikimedia.org'];
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",

@@ -7,7 +7,7 @@ import { CATEGORIES, category, categoryLabel } from '@/core/categories'
 import { DAY, fmtDay, today } from '@/core/dates'
 import type { OwnerChange } from '@/core/household'
 import { createThing, saveCoverage, updateThing, type ThingInput } from '@/db/queries'
-import { findSupport, lookupProduct, searchWikipedia, type LookupResult, type SearchHit, type SupportInfo } from '@/lookup'
+import { findSupport, lookupProduct, searchWikipedia, thumbFor, type LookupResult, type SearchHit, type SupportInfo } from '@/lookup'
 import { useData } from '@/state/data'
 import { useSettings } from '@/state/settings'
 import { toast } from '@/state/toast'
@@ -71,6 +71,18 @@ const fromThing = (t: Thing | undefined, cat: CategoryId | undefined, meId: stri
 // What went wrong with a lookup. Held as a code, put into words where it is shown.
 type LookupError = 'noMatches' | 'unavailable' | 'loadFailed'
 
+// A match's picture, or the search glyph when it has none or it will not load.
+function HitThumb({ url }: { url?: string }) {
+  const [broken, setBroken] = useState(false)
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white">
+      {url && !broken
+        ? <img src={thumbFor(url, 36)} alt="" onError={() => setBroken(true)} className="h-full w-full object-contain p-0.5" />
+        : <ScanSearch size={15} className="text-slate-400" />}
+    </span>
+  )
+}
+
 // "Find it on the web": type a product, pick a match, and the form fills in.
 function Lookup({ onResult }: { onResult: (r: LookupResult) => void }) {
   const { t } = useTranslation()
@@ -128,9 +140,7 @@ function Lookup({ onResult }: { onResult: (r: LookupResult) => void }) {
           {hits.map((h) => (
             <li key={h.title}>
               <button type="button" onClick={() => void pick(h)} className="flex w-full items-center gap-3 px-3 py-2 text-left transition hover:bg-accent/10">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white">
-                  {h.thumbnail ? <img src={h.thumbnail} alt="" className="h-full w-full object-contain p-0.5" /> : <ScanSearch size={15} className="text-slate-400" />}
-                </span>
+                <HitThumb url={h.thumbnail} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm text-ink">{h.title}</span>
                   {h.description && <span className="block truncate text-xs text-dim">{h.description}</span>}
@@ -142,7 +152,7 @@ function Lookup({ onResult }: { onResult: (r: LookupResult) => void }) {
       )}
       {result && (
         <div className="mt-2.5 flex animate-rise items-start gap-3">
-          {result.imageUrl && <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white"><img src={result.imageUrl} alt="" className="h-full w-full object-contain p-1" /></span>}
+          {result.imageUrl && <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white"><img src={thumbFor(result.imageUrl, 56)} alt="" className="h-full w-full object-contain p-1" /></span>}
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-sm font-medium text-ink"><Check size={14} className="text-ok" /> {result.support ? t('thingForm.lookup.filledFromBoth') : t('thingForm.lookup.filledFromWikipedia')}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">

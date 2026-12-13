@@ -6,6 +6,7 @@
 import { netFetch } from '@/sync/shellFetch'
 import type { Spec } from '@/core/types'
 import { tr } from '@/core/text'
+import { thumbFor } from './thumbnail'
 
 const API = 'https://en.wikipedia.org/w/api.php'
 const REST = 'https://en.wikipedia.org/api/rest_v1'
@@ -20,20 +21,24 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export interface SearchHit { title: string; description?: string; thumbnail?: string }
 
+const SEARCH_THUMB = 120
+
 export async function searchWikipedia(query: string, signal?: AbortSignal): Promise<SearchHit[]> {
   const q = query.trim()
   if (q.length < 3) return []
   const params = new URLSearchParams({
     action: 'query', format: 'json', origin: '*',
     generator: 'prefixsearch', gpssearch: q, gpslimit: '7',
-    prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: '96', redirects: '1',
+    // A standard width (thumbnail.ts), so the address that comes back is the
+    // size that was asked for.
+    prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: String(SEARCH_THUMB), redirects: '1',
   })
   type Page = { title: string; index: number; description?: string; thumbnail?: { source: string } }
   const data = await getJson<{ query?: { pages?: Record<string, Page> } }>(`${API}?${params}`, signal)
   return Object.values(data.query?.pages ?? {})
     .sort((a, b) => a.index - b.index)
     .filter((p) => !/disambiguation/i.test(p.description ?? ''))
-    .map((p) => ({ title: p.title, description: p.description, thumbnail: p.thumbnail?.source }))
+    .map((p) => ({ title: p.title, description: p.description, thumbnail: thumbFor(p.thumbnail?.source) }))
 }
 
 export interface WikiProduct {
@@ -61,7 +66,7 @@ export async function fetchWikiProduct(title: string, signal?: AbortSignal): Pro
     title: display,
     description: summary.description,
     summary: summary.extract,
-    imageUrl: summary.thumbnail?.source,
+    imageUrl: thumbFor(summary.thumbnail?.source),
     sourceUrl: summary.content_urls?.desktop?.page ?? `https://en.wikipedia.org/wiki/${slug}`,
     brand: pick(fields, ['manufacturer', 'developer', 'brand']),
     releaseDate: toDay(pick(fields, ['released', 'release_date', 'releasedate', 'release date', 'first_release_date', 'date'])),

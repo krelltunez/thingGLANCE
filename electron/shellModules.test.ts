@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CONTENT_SECURITY_POLICY } from './csp.js';
+import { CONTENT_SECURITY_POLICY, IMAGE_HOSTS } from './csp.js';
+import { THUMB_HOST } from '../src/lookup/thumbnail';
 import { isAllowedExternalUrl } from './externalLinks.js';
 import { decodeDesktopInfo, encodeDesktopInfo, DESKTOP_INFO_ARG } from './desktopInfo.js';
 import {
@@ -23,8 +24,14 @@ describe('CONTENT_SECURITY_POLICY', () => {
     expect(directive('script-src')).toBe("script-src 'self'");
   });
 
-  it('lets images come from the bundle and from the lookup\'s image host only', () => {
-    expect(directive('img-src')).toBe("img-src 'self' data: blob: https://upload.wikimedia.org");
+  it('lets images come from the bundle and from the lookup\'s image hosts only', () => {
+    expect(directive('img-src')).toBe("img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org");
+  });
+
+  it('allows the host the lookup draws its thumbnails from', () => {
+    // src/lookup/thumbnail.ts: a thumbnail from a host that is not listed is a
+    // broken image in the desktop app and nowhere else.
+    expect(IMAGE_HOSTS).toContain(THUMB_HOST);
   });
 
   it('closes plugins, base tags and frames', () => {

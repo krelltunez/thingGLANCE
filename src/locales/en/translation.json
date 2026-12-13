@@ -845,6 +845,7 @@
       "andMore_other": "{{name}} + {{count}} more",
       "trial": "Trial",
       "trialNoEnd": "trial end not set",
+      "trialOver": "Trial over",
       "cancelled": "Cancelled",
       "ended": "Ended",
       "termEnds": "ends {{date}}",

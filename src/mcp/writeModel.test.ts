@@ -295,6 +295,16 @@ describe('editing a plan', () => {
     expect(refusal(await write('update_plan', { plan_id: 'p-stream', thing_ids: ['t-diary'] }))).toBe('not_found')
     expect(refusal(await write('update_plan', { plan_id: 'nope', amount: 5 }))).toBe('not_found')
   })
+  it('renews a plan made a trial first on the day it converts', async () => {
+    const { write } = setup()
+    const made = done(await write('update_plan', { plan_id: 'p-stream', status: 'trial', trial_end: '2026-12-20' }))
+    expect(made.data).toMatchObject({ changed: ['status', 'trialEnd', 'anchorDate'], plan: { status: 'trial', trial_end: '2026-12-20', anchor_date: '2026-12-20', next_renewal: '2026-12-20' } })
+    // A new end moves it; a day given in the same call is kept.
+    expect(done(await write('update_plan', { plan_id: 'p-stream', trial_end: '2027-01-05' })).data.plan).toMatchObject({ anchor_date: '2027-01-05' })
+    expect(done(await write('update_plan', { plan_id: 'p-stream', trial_end: '2027-01-10', anchor_date: '2027-02-01' })).data.plan).toMatchObject({ trial_end: '2027-01-10', anchor_date: '2027-02-01' })
+    // Nothing else about a trial moves its renewal date.
+    expect(done(await write('update_plan', { plan_id: 'p-stream', amount: 12 })).data.plan).toMatchObject({ anchor_date: '2027-02-01' })
+  })
 })
 
 describe('settling a date', () => {

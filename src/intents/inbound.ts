@@ -55,7 +55,7 @@ export function liveContext(): IntentContext {
     createThing: (input, id) => createThing(input, id),
     saveCoverage: (input, id) => saveCoverage(input, id),
     savePlan: (input, id) => saveSubscription(input, id),
-    findEvent: async (key) => { const v = await view(); return buildHorizon(v.data, { allThings: v.all.things }).find((e) => e.key === key) ?? null },
+    findEvent: async (key) => { const v = await view(); return buildHorizon(v.data, { allThings: v.all.things, currency: getSettings().currency }).find((e) => e.key === key) ?? null },
     decide: async (key, state) => { await decide(key, state) },
     undecide: (key) => undecide(key),
     send: async (event) => {

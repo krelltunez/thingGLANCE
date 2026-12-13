@@ -46,7 +46,9 @@ function Watching({ things, plans, next, item }: { things: string; plans: string
   // "for <the thing>" only where the detail is a thing's name: a plan on its
   // own has no thing, and a trial's detail is its price.
   const named = !!next.thingId && next.type !== 'trial-end'
-  if (next.amount != null) {
+  // A sum in brackets is a charge. What a thing cost is on its planned
+  // replacement too, and that is no bill coming.
+  if (next.amount != null && next.type !== 'replace') {
     return named
       ? <Trans i18nKey="glance.watching.nextChargeFor" values={values} components={components} />
       : <Trans i18nKey="glance.watching.nextCharge" values={values} components={components} />

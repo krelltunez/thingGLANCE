@@ -46,7 +46,7 @@ Readers are separate programs, and a stored snapshot may have been written by an
 | `date` | `YYYY-MM-DD` | The date itself. |
 | `days` | number | Days from `day`. Negative when the date has passed. |
 | `severity` | string | `past`, `urgent`, `soon` or `later`. |
-| `title`, `detail` | string | Two lines of display text. |
+| `title`, `detail` | string | Two lines of display text. An amount in them ("then $79.99/yr" on a trial) is already written as money, in `currency`. |
 | `thingId`, `subscriptionId` | string, optional | What a tap should open. |
 | `amount` | number, optional | In `currency`. |
 | `handlerId` | member id or null | Who deals with it. Null when it falls to nobody. The same on every device, including for a plan attached to a thing this device may not see. |

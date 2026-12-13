@@ -54,7 +54,7 @@ What a value may be:
 - **Dates** are real calendar dates written `YYYY-MM-DD`, from 1970 to 2200. `2027-02-31` is refused.
 - **Amounts** (`price`, `cost`, `amount`) are numbers from 0 to 1,000,000,000. `lifespan_months` is a whole number from 1 to 1200. A plain decimal written as text (`"9.99"`) is accepted, since automation tools hand everything over as text; anything else is refused.
 - **`category`** is one of `phone`, `laptop`, `desktop`, `tablet`, `watch`, `audio`, `tv`, `display`, `console`, `camera`, `security`, `network`, `storage`, `smarthome`, `printer`, `accessory`, `software`, `other`. Left out, it is guessed from the name.
-- **`cycle`** is `weekly`, `monthly` (the default), `quarterly` or `yearly`. **`status`** is `active` (the default) or `trial`, and a trial needs `trial_end`.
+- **`cycle`** is `weekly`, `monthly` (the default), `quarterly` or `yearly`. **`status`** is `active` (the default) or `trial`, and a trial needs `trial_end`. A trial's `anchor_date` is its `trial_end` when left out: the day it converts is the day of its first charge.
 - Text is trimmed; names are at most 200 characters and notes 2000.
 
 A failure answers `success: false` with a `code` (`invalid`, `not_found`, `unavailable`, `client_id_required`, `unknown_action` or `failed`) and an `error` a person can read.

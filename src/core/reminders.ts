@@ -99,6 +99,8 @@ export interface ReminderContext {
   // How far ahead to plan, in days. Every sync re-plans, so this only has to
   // outlast the longest gap between two runs of the app.
   horizonDays?: number
+  // The currency a reminder's words carry an amount in (core/horizon).
+  currency?: string
 }
 
 // Who is told about a date. If someone deals with it (core/household:
@@ -137,7 +139,7 @@ export function planReminders(all: DataSet, ctx: ReminderContext): Reminder[] {
   // comes out of it.
   const thingById = new Map<string, Thing>(all.things.map((t) => [t.id, t]))
   const subById = new Map<string, Subscription>(data.subscriptions.map((s) => [s.id, s]))
-  const events = buildHorizon(data, { ref, from: ref, to: addDays(ref, ctx.horizonDays ?? 400), allThings: all.things })
+  const events = buildHorizon(data, { ref, from: ref, to: addDays(ref, ctx.horizonDays ?? 400), allThings: all.things, currency: ctx.currency })
 
   const out: Reminder[] = []
   for (const e of events) {

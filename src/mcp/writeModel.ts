@@ -364,6 +364,12 @@ async function updatePlanFields(p: Record<string, unknown>, deps: WriteDeps): Pr
   if (f.given('visibility')) patch.visibility = f.oneOf('visibility', ['shared', 'private'] as const)
   const next = { ...cur, ...patch } as Subscription
   if (next.status === 'trial' && !next.trialEnd) invalid('A trial needs "trial_end".')
+  // As in the form: a plan made a trial, or a trial given a new end, first
+  // renews the day it converts, unless this call says otherwise.
+  if (next.status === 'trial' && next.trialEnd && !f.given('anchor_date') && (cur.status !== 'trial' || cur.trialEnd !== next.trialEnd)) {
+    patch.anchorDate = next.trialEnd
+    next.anchorDate = next.trialEnd
+  }
   if (next.visibility === 'private' && next.payerMemberId === null) invalid('A plan the household pays for cannot be private. Give it a payer first.')
   if (next.startDate && next.endDate && next.startDate > next.endDate) invalid('"start_date" is after "end_date".')
   const keys = changedKeys(cur, patch)

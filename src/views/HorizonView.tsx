@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { Telescope } from 'lucide-react'
 import type { Coverage, HorizonEvent, Subscription, Thing } from '@/core/types'
 import { DAY, daysBetween, fmtDay, fmtMonth, packRows, today } from '@/core/dates'
-import { cycleShort, isBilling, isOver, money, renewalsBetween, termEnd } from '@/core/money'
+import { chargeDays, cycleShort, isBilling, isOver, money, termEnd } from '@/core/money'
 import { useData } from '@/state/data'
 import { useSettings } from '@/state/settings'
 import { useUI } from '@/state/ui'
@@ -94,7 +94,7 @@ export function HorizonView() {
   }
 
   const renewalDots = (s: Subscription) => (isBilling(s) || s.status === 'trial') && s.cycle !== 'monthly' && s.cycle !== 'weekly'
-    ? renewalsBetween(s, ref > startDay ? ref : startDay, endDay)
+    ? chargeDays(s, ref > startDay ? ref : startDay, endDay)
     : []
 
   const lane = (thing: Thing) => {

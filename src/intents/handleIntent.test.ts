@@ -117,6 +117,13 @@ describe('creating', () => {
     expect(await handleIntent({ action: 'create_plan', clientId: 'q', payload: { name: 'X', amount: 1, thing_ids: ['gone'] } }, ctx, memory())).toMatchObject({ code: 'not_found' })
     expect(await handleIntent({ action: 'create_plan', clientId: 'r', payload: { name: 'X', amount: 1, status: 'trial' } }, ctx, memory())).toMatchObject({ code: 'invalid' })
   })
+  it('renews a trial first on the day it converts, unless it is told another day', async () => {
+    const ctx = fakes()
+    await handleIntent({ action: 'create_plan', clientId: 's', payload: { name: 'Editor', amount: 79.99, cycle: 'yearly', status: 'trial', trial_end: '2031-03-20' } }, ctx, memory())
+    expect(vi.mocked(ctx.savePlan).mock.calls[0][0]).toMatchObject({ status: 'trial', trialEnd: '2031-03-20', anchorDate: '2031-03-20' })
+    await handleIntent({ action: 'create_plan', clientId: 't', payload: { name: 'Editor', amount: 79.99, status: 'trial', trial_end: '2031-03-20', anchor_date: '2031-04-01' } }, ctx, memory())
+    expect(vi.mocked(ctx.savePlan).mock.calls[1][0]).toMatchObject({ trialEnd: '2031-03-20', anchorDate: '2031-04-01' })
+  })
   it('starts a plan when the thing it is on was bought, or when it is told, and otherwise leaves the start open', async () => {
     const bought: Thing = { ...laptop, purchaseDate: '2026-09-22' }
     const ctx = fakes({ getThing: vi.fn(async (id: string) => (id === 't1' ? bought : id === 't2' ? laptop : null)) })

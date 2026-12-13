@@ -257,7 +257,8 @@ async function createPlan(p: Record<string, unknown>, clientId: string, ctx: Int
   const input: SubscriptionInput = {
     name: r.str('name', true)!, amount: r.num('amount', true)!,
     cycle: r.oneOf('cycle', CYCLES) ?? 'monthly',
-    anchorDate: r.day('anchor_date') ?? today(),
+    // As in the form: a trial first renews the day it converts.
+    anchorDate: r.day('anchor_date') ?? (status === 'trial' && trialEnd ? trialEnd : today()),
     startDate, startUnknown: startUnknown || undefined, endDate,
     autoRenew: r.bool('auto_renew') ?? true,
     status, trialEnd: status === 'trial' ? trialEnd : undefined,

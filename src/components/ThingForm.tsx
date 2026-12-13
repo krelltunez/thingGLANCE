@@ -74,11 +74,13 @@ type LookupError = 'noMatches' | 'unavailable' | 'loadFailed'
 // A match's picture, or the search glyph when it has none or it will not load.
 function HitThumb({ url }: { url?: string }) {
   const [broken, setBroken] = useState(false)
+  // White behind a product photo, as on a thing's own picture (ThingAvatar).
+  const shown = url && !broken
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white">
-      {url && !broken
+    <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md', shown ? 'bg-white' : 'bg-accent/10 text-accent')}>
+      {shown
         ? <img src={thumbFor(url, 36)} alt="" onError={() => setBroken(true)} className="h-full w-full object-contain p-0.5" />
-        : <ScanSearch size={15} className="text-slate-400" />}
+        : <ScanSearch size={15} />}
     </span>
   )
 }

@@ -13,6 +13,7 @@ import { lifecycle, type Lifecycle } from '@/core/health'
 import { concernsPlan, concernsThing, handlerOfEvent, memberOfDevice, needsSomeone, userIds, visibleTo } from '@/core/household'
 import { getDeviceId } from '@/sync/deviceId'
 import { DataContext, type DataValue } from './data'
+import { useSettings } from './settings'
 import { getFocusMemberId, householdSnapshot, subscribeHousehold } from '@/multiuser/settings'
 
 const EMPTY: DataSet & { members: Member[]; devices: DeviceLink[] } = { things: [], coverages: [], subscriptions: [], decisions: [], members: [], devices: [] }
@@ -28,6 +29,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // The horizon's titles are written in the language in use: a new language
   // means building them again.
   const language = useTranslation().i18n.language
+  // And the amounts in them are written in the currency in use.
+  const { currency } = useSettings()
 
   const value = useMemo<DataValue>(() => {
     const all = raw ?? EMPTY
@@ -66,7 +69,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const life = new Map<string, Lifecycle>()
     for (const t of d.things) life.set(t.id, lifecycle(t, byThing.get(t.id) ?? []))
 
-    const events = buildHorizon(d, { memberId: focusId, allThings: all.things })
+    const events = buildHorizon(d, { memberId: focusId, allThings: all.things, currency })
     // Who deals with a date is worked out over everything, so it reads the
     // same on every device; nothing but the handler's id comes out of it.
     const everyThing = new Map(all.things.map((t) => [t.id, t]))
@@ -101,7 +104,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     // `mu` is the household-preferences snapshot string, and `language` the
     // one the titles are in: each changing is the dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raw, mu, language])
+  }, [raw, mu, language, currency])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }

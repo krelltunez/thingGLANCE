@@ -159,9 +159,12 @@ export function SubscriptionForm({ id, thingId, initialName }: { id?: string; th
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {f.status === 'trial'
             ? (
-              <Field label={t('planForm.trialEnds')} hint={trialUndated ? <span className="text-warn">{t('planForm.trialEndsNeeded')}</span> : t('planForm.trialEndsHint')}>
-                <input type="date" className="input" value={f.trialEnd} required onChange={(e) => set('trialEnd', e.target.value)} />
-                <span className="mt-1.5 flex flex-wrap gap-1.5">
+              <div>
+                <Field label={t('planForm.trialEnds')} hint={trialUndated ? <span className="text-warn">{t('planForm.trialEndsNeeded')}</span> : t('planForm.trialEndsHint')}>
+                  <input type="date" className="input" value={f.trialEnd} aria-required onChange={(e) => set('trialEnd', e.target.value)} />
+                </Field>
+                {/* Outside the label: inside it they would be read as the field's name. */}
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {TRIAL_PRESETS.map((p) => {
                     const day = p.unit === 'day' ? addDays(today(), p.n) : addMonths(today(), p.n)
                     return (
@@ -171,8 +174,8 @@ export function SubscriptionForm({ id, thingId, initialName }: { id?: string; th
                       </button>
                     )
                   })}
-                </span>
-              </Field>
+                </div>
+              </div>
             )
             : f.status === 'cancelled'
               ? <Field label={t('planForm.accessEnds')} hint={t('planForm.accessEndsHint')}><input type="date" className="input" value={f.endDate} onChange={(e) => set('endDate', e.target.value)} /></Field>

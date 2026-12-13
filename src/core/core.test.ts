@@ -317,6 +317,25 @@ describe('a trial and the totals', () => {
   })
 })
 
+describe('a trial says what it will cost in the currency in use', () => {
+  const trial = sub({ id: 'trial', name: 'Editor', status: 'trial', cycle: 'yearly', amount: 79.99, trialEnd: '2026-11-19', anchorDate: '2026-11-19' })
+  const detail = (currency?: string) => buildHorizon(data({ subscriptions: [trial] }), { ref: REF, currency }).find((e) => e.type === 'trial-end')!.detail
+
+  it('writes the amount as money wherever the horizon is given the currency', () => {
+    expect(detail('USD')).toBe('Subscription · then $79.99/yr')
+    expect(detail('EUR')).toBe('Subscription · then €79.99/yr')
+    // No currency, no guessed symbol.
+    expect(detail()).toBe('Subscription · then 79.99/yr')
+  })
+
+  it('reaches the snapshot and its reminders, which widgets and notifications show', () => {
+    const snap = buildSnapshot(data({ subscriptions: [trial] }), { viewerId: null, currency: 'GBP', ref: REF, now: Date.parse(`${REF}T12:00:00`) })
+    expect(snap.attention.find((e) => e.type === 'trial-end')?.detail).toBe('Subscription · then £79.99/yr')
+    expect(snap.reminders.filter((r) => r.eventKey.startsWith('trial-end:')).every((r) => r.body.includes('£79.99/yr'))).toBe(true)
+    expect(snap.reminders.some((r) => r.eventKey.startsWith('trial-end:'))).toBe(true)
+  })
+})
+
 describe('the next date ahead', () => {
   const monthly = sub({ id: 'stream', name: 'Netflix', amount: 13.99, anchorDate: REF })
 

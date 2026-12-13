@@ -209,7 +209,7 @@ function planTotals(d: ReadData, plans: Subscription[]): Record<string, unknown>
 }
 
 const horizon = (d: ReadData, from?: Day, to?: Day): HorizonEvent[] =>
-  buildHorizon(d.data, { ref: d.today, allThings: d.all.things, ...(from ? { from } : {}), ...(to ? { to } : {}) })
+  buildHorizon(d.data, { ref: d.today, allThings: d.all.things, currency: d.snapshot.currency, ...(from ? { from } : {}), ...(to ? { to } : {}) })
 
 function overview(d: ReadData): McpAnswer {
   const events = horizon(d)

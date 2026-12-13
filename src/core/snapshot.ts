@@ -148,7 +148,7 @@ export function buildSnapshot(all: DataSet, opts: SnapshotOptions): GlanceSnapsh
   const limit = opts.limit ?? 8
   const users = new Set(opts.userIds ?? [])
   const data = visibleTo(all, opts.viewerId)
-  const events = buildHorizon(data, { ref, memberId: opts.memberId, allThings: all.things })
+  const events = buildHorizon(data, { ref, memberId: opts.memberId, allThings: all.things, currency: opts.currency ?? 'USD' })
   const queue = attentionQueue(events)
   // Over everything, so who deals with a date reads the same on every device
   // (see reminders.ts). Only the handler's id comes out of it.
@@ -199,6 +199,6 @@ export function buildSnapshot(all: DataSet, opts: SnapshotOptions): GlanceSnapsh
       items: charges.slice(0, limit).map((c) => ({ ...c, link: formatLink({ kind: 'plan', id: c.subscriptionId }) })),
       months: forecast(plans, CHARGES_MONTHS, ref).map((m) => ({ month: m.month, total: m.total })),
     },
-    reminders: capReminders(planReminders(all, { meId: opts.viewerId, users, prefs: opts.reminderPrefs, now }), opts.maxReminders ?? 56),
+    reminders: capReminders(planReminders(all, { meId: opts.viewerId, users, prefs: opts.reminderPrefs, now, currency: opts.currency ?? 'USD' }), opts.maxReminders ?? 56),
   }
 }

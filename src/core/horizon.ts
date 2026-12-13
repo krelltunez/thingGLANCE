@@ -6,7 +6,7 @@ import type { DataSet, Day, Decision, EventType, HorizonEvent, Severity, Thing }
 import { addDays, daysBetween, today } from './dates'
 import { lifecycle } from './health'
 import { concernsPlan, concernsThing } from './household'
-import { cycleShort, renewalsBetween } from './money'
+import { cycleShort, money, renewalsBetween } from './money'
 import { textLocale, tr } from './text'
 
 // How far ahead each kind of event starts asking for attention, in days.
@@ -93,6 +93,10 @@ export interface HorizonOptions {
   // phone would keep asking on every other device. Nothing from these rows
   // is ever put into an event.
   allThings?: Thing[]
+  // The currency amounts are written in where an event's own words carry one
+  // ("then $79.99/yr"). Every surface passes the user's; without it the bare
+  // number is written, since a guessed symbol would be worse than none.
+  currency?: string
 }
 
 export function buildHorizon(data: DataSet, opts: HorizonOptions = {}): HorizonEvent[] {
@@ -103,6 +107,7 @@ export function buildHorizon(data: DataSet, opts: HorizonOptions = {}): HorizonE
   const thingsById = new Map(data.things.map((t) => [t.id, t]))
   const everyThing = opts.allThings ? new Map(opts.allThings.map((t) => [t.id, t])) : thingsById
   const out: HorizonEvent[] = []
+  const price = (amount: number): string => (opts.currency ? money(amount, opts.currency) : String(amount))
 
   const push = (e: Omit<HorizonEvent, 'key' | 'days' | 'severity' | 'lead' | 'attention' | 'decision'> & { entityId: string; lead?: number }) => {
     if (e.date > to) return
@@ -159,7 +164,7 @@ export function buildHorizon(data: DataSet, opts: HorizonOptions = {}): HorizonE
       continue
     }
     if (s.status === 'trial' && s.trialEnd) {
-      push({ ...base, type: 'trial-end', entityId: s.id, date: s.trialEnd, title: tr('event.title.trialConverts', { name: s.name }), detail: tr('event.detail.thenPrice', { where, amount: s.amount, cycle: cycleShort(s.cycle) }), amount: s.amount })
+      push({ ...base, type: 'trial-end', entityId: s.id, date: s.trialEnd, title: tr('event.title.trialConverts', { name: s.name }), detail: tr('event.detail.thenPrice', { where, amount: price(s.amount), cycle: cycleShort(s.cycle) }), amount: s.amount })
     }
     if (!s.autoRenew) {
       const end = s.endDate ?? renewalsBetween(s, ref, to)[0]

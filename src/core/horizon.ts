@@ -6,7 +6,7 @@ import type { DataSet, Day, Decision, EventType, HorizonEvent, Severity, Thing }
 import { addDays, daysBetween, today } from './dates'
 import { lifecycle } from './health'
 import { concernsPlan, concernsThing } from './household'
-import { cycleShort, money, renewalsBetween } from './money'
+import { chargeDays, cycleShort, money, renewalsBetween } from './money'
 import { textLocale, tr } from './text'
 
 // How far ahead each kind of event starts asking for attention, in days.
@@ -107,7 +107,7 @@ export function buildHorizon(data: DataSet, opts: HorizonOptions = {}): HorizonE
   const thingsById = new Map(data.things.map((t) => [t.id, t]))
   const everyThing = opts.allThings ? new Map(opts.allThings.map((t) => [t.id, t])) : thingsById
   const out: HorizonEvent[] = []
-  const price = (amount: number): string => (opts.currency ? money(amount, opts.currency) : String(amount))
+  const price = (amount: number): string => (opts.currency ? money(amount, opts.currency, { cents: amount % 1 !== 0 }) : String(amount))
 
   const push = (e: Omit<HorizonEvent, 'key' | 'days' | 'severity' | 'lead' | 'attention' | 'decision'> & { entityId: string; lead?: number }) => {
     if (e.date > to) return
@@ -176,9 +176,10 @@ export function buildHorizon(data: DataSet, opts: HorizonOptions = {}): HorizonE
     if (s.endDate) push({ ...base, type: 'sub-end', entityId: s.id, date: s.endDate, title: tr('event.title.termEnds', { name: s.name }), detail: where, lead: TERM_END_LEAD })
     const long = s.cycle === 'yearly' || s.cycle === 'quarterly'
     const lead = long ? LEAD_DAYS.renewal : s.review ? REVIEW_LEAD_SHORT_CYCLE : -1
-    const start = s.status === 'trial' && s.trialEnd && s.trialEnd > from ? s.trialEnd : from
     let ahead = 0
-    for (const d of renewalsBetween(s, start, to)) {
+    // A trial with no end on record renews on no day (chargeDays): its row
+    // in Plans asks for the date.
+    for (const d of chargeDays(s, from, to)) {
       // A trial's conversion day is already its own event.
       if (s.status === 'trial' && d === s.trialEnd) continue
       const repeat = !long && d >= ref && ahead++ > 0

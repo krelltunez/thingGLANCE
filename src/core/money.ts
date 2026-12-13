@@ -142,6 +142,23 @@ export function nextRenewal(s: Renewing, from: Day = today()): Day | null {
   return renewalsBetween(s, from, far)[0] ?? null
 }
 
+// The days inside [from, to] a plan takes money on: its renewal days, less a
+// trial's from before it converts. A trial with no end on record takes it on
+// none of them: nobody has said when it would begin to (isTrialing).
+export function chargeDays(s: Subscription, from: Day, to: Day): Day[] {
+  const days = renewalsBetween(s, from, to)
+  if (s.status !== 'trial') return days
+  const converts = s.trialEnd
+  return converts ? days.filter((d) => d >= converts) : []
+}
+
+// The next day a plan takes money on, where nextRenewal() is the next day its
+// cycle comes round.
+export function nextCharge(s: Subscription, from: Day = today()): Day | null {
+  const far = dayjs(from).add(13, 'month').format(DAY)
+  return chargeDays(s, from, far)[0] ?? null
+}
+
 // What a plan has taken so far: its renewal days from the day it began up to
 // yesterday, at what it costs now (what it cost before is not on record). A
 // trial has taken nothing until it converts.
@@ -150,7 +167,7 @@ export interface Paid { basis: CountBasis; since: Day; payments: number; total: 
 
 export function paidToDate(s: Subscription, ref: Day = today()): Paid {
   const { day: since, basis } = countedFrom(s)
-  const days = renewalsBetween(s, since, addDays(ref, -1)).filter((d) => !(s.status === 'trial' && s.trialEnd && d < s.trialEnd))
+  const days = chargeDays(s, since, addDays(ref, -1))
   return { basis, since, payments: days.length, total: cents(days.length * s.amount), last: days[days.length - 1] ?? null }
 }
 
@@ -161,7 +178,7 @@ export interface TermLeft { ends: Day; payments: number; total: number }
 export function leftOnTerm(s: Subscription, ref: Day = today()): TermLeft | null {
   const ends = termEnd(s)
   if (!ends) return null
-  const days = renewalsBetween(s, ref, ends).filter((d) => !(s.status === 'trial' && s.trialEnd && d < s.trialEnd))
+  const days = chargeDays(s, ref, ends)
   return { ends, payments: days.length, total: cents(days.length * s.amount) }
 }
 
@@ -177,10 +194,7 @@ export function chargesWithin(subs: Subscription[], from: Day, days: number): Ch
   const out: Charge[] = []
   for (const s of subs) {
     if (s.status === 'cancelled' || !s.autoRenew) continue
-    for (const date of renewalsBetween(s, from, to)) {
-      if (s.status === 'trial' && s.trialEnd && date < s.trialEnd) continue
-      out.push({ subscriptionId: s.id, name: s.name, date, amount: s.amount })
-    }
+    for (const date of chargeDays(s, from, to)) out.push({ subscriptionId: s.id, name: s.name, date, amount: s.amount })
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.amount - a.amount))
 }
@@ -197,12 +211,10 @@ export function forecast(subs: Subscription[], months = 12, ref: Day = today()):
     const to = m.endOf('month').format(DAY)
     const items: ForecastMonth['items'] = []
     for (const s of subs) {
-      if (s.status === 'cancelled') continue
-      if (s.status === 'active' && !s.autoRenew) continue
-      for (const d of renewalsBetween(s, from, to)) {
-        if (s.status === 'trial' && s.trialEnd && d < s.trialEnd) continue
-        items.push({ id: s.id, name: s.name, amount: s.amount, date: d })
-      }
+      // The same plans chargesWithin() counts: a trial that will not renew
+      // is charged nothing when it ends.
+      if (s.status === 'cancelled' || !s.autoRenew) continue
+      for (const d of chargeDays(s, from, to)) items.push({ id: s.id, name: s.name, amount: s.amount, date: d })
     }
     items.sort((a, b) => b.amount - a.amount)
     out.push({ month: m.format(DAY), total: items.reduce((t, x) => t + x.amount, 0), items })

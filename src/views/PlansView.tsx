@@ -7,7 +7,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Eye, EyeOff, Plus, Repeat } from 'lucide-react'
 import type { Subscription } from '@/core/types'
 import { daysFromToday, fmtDay, fmtMonth, today } from '@/core/dates'
-import { cycleShort, forecast, isBilling, isOver, money, monthlyCost, nextRenewal, termEnd, trialYearlyCost, yearlyCost } from '@/core/money'
+import { cycleShort, forecast, isBilling, isOver, isTrialing, money, monthlyCost, nextCharge, termEnd, trialYearlyCost, yearlyCost } from '@/core/money'
 import { planCostByPayer } from '@/core/household'
 import { patchSubscription } from '@/db/queries'
 import { useData } from '@/state/data'
@@ -24,10 +24,11 @@ type NextKind = 'accessEnds' | 'trialConverts' | 'expires' | 'renews' | 'termEnd
 function nextDate(s: Subscription): { day: string; what: NextKind } | null {
   if (s.status === 'cancelled') return s.endDate ? { day: s.endDate, what: 'accessEnds' } : null
   // A trial saved without the day it ends has no next date to show until
-  // someone gives it one: the row says so instead.
-  if (s.status === 'trial') return s.trialEnd ? { day: s.trialEnd, what: 'trialConverts' } : null
-  if (!s.autoRenew) { const day = s.endDate ?? nextRenewal(s); return day ? { day, what: 'expires' } : null }
-  const day = nextRenewal(s)
+  // someone gives it one: the row says so instead. One past that day is
+  // charged like any other plan, and its next date is its next renewal.
+  if (isTrialing(s)) return s.trialEnd ? { day: s.trialEnd, what: 'trialConverts' } : null
+  if (!s.autoRenew) { const day = s.endDate ?? nextCharge(s); return day ? { day, what: 'expires' } : null }
+  const day = nextCharge(s)
   if (day) return { day, what: 'renews' }
   // A fixed term with no payment left on it: the day it ends is what is next.
   return s.endDate ? { day: s.endDate, what: s.endDate < today() ? 'termEnded' : 'termEnds' } : null
@@ -42,9 +43,10 @@ function PlanRow({ sub }: { sub: Subscription }) {
   const where = things.length > 1 ? t('plans.row.andMore', { name: things[0].name, count: things.length - 1 }) : things[0]?.name
   const next = nextDate(sub)
   const undated = sub.status === 'trial' && !sub.trialEnd
+  const trialing = isTrialing(sub)
   const days = next ? daysFromToday(next.day) : null
   const long = sub.cycle === 'yearly' || sub.cycle === 'quarterly'
-  const tone: Tone = days == null || isOver(sub) ? 'dim' : days < 0 ? 'bad' : days <= 14 && (long || sub.review || sub.status === 'trial') ? 'bad' : days <= 30 && long ? 'warn' : 'dim'
+  const tone: Tone = days == null || isOver(sub) ? 'dim' : days < 0 ? 'bad' : days <= 14 && (long || sub.review || trialing) ? 'bad' : days <= 30 && long ? 'warn' : 'dim'
   const off = isOver(sub)
   // A lease or a payment plan says when it ends, beside when it next renews.
   const term = next?.what === 'renews' ? termEnd(sub) : null
@@ -54,7 +56,7 @@ function PlanRow({ sub }: { sub: Subscription }) {
       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => ui.open({ type: 'subscription', id: sub.id })}>
         <span className="flex items-center gap-2">
           <span className="truncate text-sm font-medium text-ink">{sub.name}</span>
-          {sub.status === 'trial' && <Chip tone="bad">{t('plans.row.trial')}</Chip>}
+          {sub.status === 'trial' && <Chip tone={trialing ? 'bad' : 'dim'}>{trialing ? t('plans.row.trial') : t('plans.row.trialOver')}</Chip>}
           {off && <Chip tone="dim">{sub.status === 'cancelled' ? t('plans.row.cancelled') : t('plans.row.ended')}</Chip>}
         </span>
         <span className="block truncate text-xs text-dim">

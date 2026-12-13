@@ -105,7 +105,7 @@ A **verdict** says where a thing is in its life: `prime`, `solid`, `watch`, `rep
 | Paid up front, not renewing (a prepaid year) | `auto_renew: false` with `end_date`, the day it expires | Already paid: no renewals, no monthly cost, a `sub-end` date when it expires |
 | Cancelled | `status: "cancelled"` with `end_date`, the day access runs out | No renewals, no cost, a `sub-end` date when access ends |
 
-- A trial (`status: "trial"`, which needs `trial_end`) costs nothing until the day it converts: its `monthly_cost` and `yearly_cost` are 0 and it is in no total. From `trial_end` on it is charged and counted like any other plan, whether or not anyone has changed its status, which is also when its first charge appears in the charges ahead.
+- A trial (`status: "trial"`, which needs `trial_end`) costs nothing until the day it converts: its `monthly_cost` and `yearly_cost` are 0 and it is in no total. From `trial_end` on it is charged and counted like any other plan, whether or not anyone has changed its status, which is also when its first charge appears in the charges ahead. A trial saved by an older version with no `trial_end` is charged on no day until it is given one; `update_plan` moves `anchor_date` to `trial_end` when a plan becomes a trial or its trial is given a new end, unless the call gives an `anchor_date`.
 
 ### Reading
 
@@ -187,7 +187,7 @@ Adds a warranty, an extended warranty or insurance to a thing. `thing_id`, `name
 
 ### `thingglance_create_plan`
 
-Adds a plan. `name` and `amount` are required. Also: `cycle` (`monthly` by default, `weekly`, `quarterly`, `yearly`), `anchor_date`, `start_date` (the attached thing's purchase date when left out, else none), `start_date_status` (`unknown`, with no `start_date`, for a plan that began before it was tracked), `end_date`, `provider`, `status` (`active` or `trial`, which needs `trial_end`), `auto_renew`, `review`, `thing_ids`, `member_ids` (who uses it) or `used_by` (`household`, or `not_set` for nobody in particular), `payer_member_id`, `notes`. With neither, a plan attached to a thing is used by the thing's owner. What `end_date` means is in the table above.
+Adds a plan. `name` and `amount` are required. Also: `cycle` (`monthly` by default, `weekly`, `quarterly`, `yearly`), `anchor_date`, `start_date` (the attached thing's purchase date when left out, else none), `start_date_status` (`unknown`, with no `start_date`, for a plan that began before it was tracked), `end_date`, `provider`, `status` (`active` or `trial`, which needs `trial_end`; a trial's `anchor_date` is its `trial_end` when left out, the day of its first charge), `auto_renew`, `review`, `thing_ids`, `member_ids` (who uses it) or `used_by` (`household`, or `not_set` for nobody in particular), `payer_member_id`, `notes`. With neither, a plan attached to a thing is used by the thing's owner. What `end_date` means is in the table above.
 
 ### `thingglance_update_plan`
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Coverage, DataSet, Decision, Subscription, Thing } from './types'
-import { chargesWithin, countedFrom, forecast, isBilling, isOver, isTrialing, leftOnTerm, monthlyCost, nextRenewal, paidToDate, planStart, renewalsBetween, startStatus, termEnd, trialYearlyCost, yearlyCost } from './money'
+import { chargeDays, chargesWithin, countedFrom, forecast, isBilling, isOver, isTrialing, leftOnTerm, monthlyCost, nextCharge, nextRenewal, paidToDate, planStart, renewalsBetween, startStatus, termEnd, trialYearlyCost, yearlyCost } from './money'
 import { lifecycle, replacementFund } from './health'
 import { TERM_END_LEAD, attentionQueue, buildHorizon, eventKey, nextAhead, nextEventFor, titleInSentence } from './horizon'
 import { buildSnapshot } from './snapshot'
@@ -315,6 +315,29 @@ describe('a trial and the totals', () => {
     expect(isTrialing(undated, '2030-01-01')).toBe(true)
     expect(isBilling(undated, '2030-01-01')).toBe(false)
   })
+
+  it('charges nothing, anywhere, while it has no end date on record', () => {
+    // Saved before the form asked for the date: its renewal date is the day
+    // it was entered, and nobody said it would be charged then.
+    const undated = { ...trial, trialEnd: undefined, anchorDate: '2026-11-15' }
+    expect(chargeDays(undated, REF, '2030-01-01')).toEqual([])
+    expect(nextCharge(undated, REF)).toBeNull()
+    expect(chargesWithin([undated], REF, 30)).toEqual([])
+    expect(forecast([undated], 12, REF).every((m) => m.total === 0)).toBe(true)
+    expect(paidToDate({ ...undated, anchorDate: '2026-01-15' }, REF).payments).toBe(0)
+    const events = buildHorizon(data({ subscriptions: [undated] }), { ref: REF })
+    expect(events).toEqual([])
+    // Given its date, it is a trial like any other.
+    expect(chargeDays(trial, REF, '2027-12-31')).toEqual(['2026-11-26', '2027-11-26'])
+    expect(nextCharge(trial, REF)).toBe('2026-11-26')
+  })
+
+  it('is in the chart only if it will renew, as in the next 30 days', () => {
+    const lapsing = { ...trial, autoRenew: false }
+    expect(chargesWithin([lapsing], REF, 30)).toEqual([])
+    expect(forecast([lapsing], 12, REF).every((m) => m.total === 0)).toBe(true)
+    expect(forecast([trial], 12, REF)[0].total).toBeCloseTo(79.99, 2)
+  })
 })
 
 describe('a trial says what it will cost in the currency in use', () => {
@@ -326,6 +349,12 @@ describe('a trial says what it will cost in the currency in use', () => {
     expect(detail('EUR')).toBe('Subscription · then €79.99/yr')
     // No currency, no guessed symbol.
     expect(detail()).toBe('Subscription · then 79.99/yr')
+  })
+
+  it('keeps the cents of a price over a hundred, and adds none to a round one', () => {
+    const at = (amount: number) => buildHorizon(data({ subscriptions: [{ ...trial, amount }] }), { ref: REF, currency: 'USD' }).find((e) => e.type === 'trial-end')!.detail
+    expect(at(129.99)).toBe('Subscription · then $129.99/yr')
+    expect(at(120)).toBe('Subscription · then $120/yr')
   })
 
   it('reaches the snapshot and its reminders, which widgets and notifications show', () => {

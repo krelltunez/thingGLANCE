@@ -16,7 +16,7 @@ import { addDays, isDay } from '@/core/dates'
 import { lifecycle, verdictLabel, type Verdict } from '@/core/health'
 import { attentionQueue, buildHorizon, eventKindLabel } from '@/core/horizon'
 import { handlerOfEvent, holderOf, ownedSince, usersOf, type PlanUsers } from '@/core/household'
-import { leftOnTerm, monthlyCost, nextRenewal, paidToDate, startStatus, yearlyCost } from '@/core/money'
+import { leftOnTerm, monthlyCost, nextCharge, paidToDate, startStatus, yearlyCost } from '@/core/money'
 import { tr } from '@/core/text'
 import type { GlanceSnapshot } from '@/core/snapshot'
 import type { DataSet, Day, EventType, HorizonEvent, Member, Subscription, Thing } from '@/core/types'
@@ -164,7 +164,7 @@ export function planSummary(d: ReadData, s: Subscription): Record<string, unknow
     status: s.status,
     auto_renew: s.autoRenew,
     review_before_renewal: s.review,
-    next_renewal: s.status === 'cancelled' || !s.autoRenew ? null : nextRenewal(s, d.today),
+    next_renewal: s.status === 'cancelled' || !s.autoRenew ? null : nextCharge(s, d.today),
     anchor_date: s.anchorDate,
     // The day it began, when that is on record. "unknown" (it began before
     // it was tracked) and "not_set" (nobody has said) have no date.

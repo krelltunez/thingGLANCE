@@ -414,7 +414,11 @@
       "years_one": "{{count}} year",
       "years_other": "{{count}} years",
       "fromPurchase": "Counted from the day you bought it. Add extended plans afterwards.",
-      "needsDate": "Needs a purchase date to start counting."
+      "needsDate": "Needs a purchase date to start counting.",
+      "needsDateToKeep": "Add the day you got it to keep this warranty: without it there is nothing to count from.",
+      "boughtToday": "Got it today",
+      "notSaved": "The warranty was not saved: it needs the day you got it.",
+      "addNow": "Add warranty"
     }
   },
   "planForm": {
@@ -438,6 +442,13 @@
     },
     "trialEnds": "Trial ends",
     "trialEndsHint": "The day it starts charging.",
+    "trialEndsNeeded": "A trial needs the day it ends: that is the day it starts charging.",
+    "trialPreset": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months"
+    },
     "accessEnds": "Access ends",
     "accessEndsHint": "Optional.",
     "nextRenewal": "Next renewal",
@@ -675,7 +686,11 @@
       "upcoming": "Next up: <item>{{title}}</item> for {{detail}}, {{when}}."
     },
     "watching": {
-      "sentence": "You are watching {{things}} and {{plans}}. The next date is a way off.",
+      "sentence": "You are watching {{things}} and {{plans}}. Nothing ahead has a date yet.",
+      "next": "You are watching {{things}} and {{plans}}. Next: <item>{{title}}</item> {{when}}.",
+      "nextFor": "You are watching {{things}} and {{plans}}. Next: <item>{{title}}</item> for {{detail}}, {{when}}.",
+      "nextCharge": "You are watching {{things}} and {{plans}}. Next: <item>{{title}}</item> {{when}} ({{amount}}).",
+      "nextChargeFor": "You are watching {{things}} and {{plans}}. Next: <item>{{title}}</item> for {{detail}}, {{when}} ({{amount}}).",
       "things_one": "{{count}} thing",
       "things_other": "{{count}} things",
       "plans_one": "{{count}} plan",
@@ -687,6 +702,7 @@
       "underCoverage_other": "{{count}} under coverage",
       "plansMonth": "Plans / month",
       "aYear": "{{amount}} a year",
+      "aYearPlusTrials": "{{amount}} a year + {{trials}} on trial",
       "next30": "Next 30 days",
       "charges_one": "{{count}} charge coming",
       "charges_other": "{{count}} charges coming",
@@ -799,6 +815,8 @@
     "everyYear": "Every year",
     "biggestMonth": "biggest month: {{month}}",
     "noCharges": "no charges ahead",
+    "ifTrialsConvert_one": "+ {{amount}} a year if the trial converts",
+    "ifTrialsConvert_other": "+ {{amount}} a year if {{count}} trials convert",
     "whoPays": "Who pays",
     "reviewSavings": "Under review: <b>{{amount}}</b> a year you could get back.",
     "chargesTitle": "Charges, next 12 months",
@@ -826,6 +844,7 @@
       "andMore_one": "{{name}} + {{count}} more",
       "andMore_other": "{{name}} + {{count}} more",
       "trial": "Trial",
+      "trialNoEnd": "trial end not set",
       "cancelled": "Cancelled",
       "ended": "Ended",
       "termEnds": "ends {{date}}",

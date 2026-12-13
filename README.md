@@ -2,6 +2,8 @@
 
 **Know what's next for your things.** A privacy-first tracker for the dates attached to the things you own: when a warranty ends, when a trial starts charging, when a plan renews, when security updates stop, and when it is time to replace it. Runs in your browser, with no account and no server unless you bring your own.
 
+**[Try it in your browser](https://thingglance.app): no account, nothing to install.** Add your first thing and its dates are on the radar in a minute or two.
+
 Part of the **GLANCE family**: focused, standalone apps connected through a shared intent protocol. See also [dayGLANCE](https://github.com/krelltunez/dayGLANCE) (today), [lastGLANCE](https://github.com/krelltunez/lastGLANCE) (recent upkeep), thingGLANCE (what's next for your things), and [lifeGLANCE](https://github.com/krelltunez/lifeGLANCE) (your whole timeline).
 
 [<img src="docs/badges/google-play.png" alt="Get it on Google Play" height="60">](https://play.google.com/store/apps/details?id=com.thingglance.app) [<img src="docs/badges/app-store.svg" alt="Download on the App Store" height="60">](https://apps.apple.com/us/app/thingglance-warranty-subs/id6836193407)

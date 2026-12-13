@@ -7,7 +7,7 @@ import { addDays, daysBetween, today } from './dates'
 import { lifecycle } from './health'
 import { concernsPlan, concernsThing } from './household'
 import { cycleShort, renewalsBetween } from './money'
-import { tr } from './text'
+import { textLocale, tr } from './text'
 
 // How far ahead each kind of event starts asking for attention, in days.
 export const LEAD_DAYS: Record<EventType, number> = {
@@ -49,6 +49,18 @@ export const EVENT_META: Record<EventType, { tone: 'ok' | 'accent' | 'warn' | 's
 // The one-word name of a kind of date ("Coverage", "Renewal"). A function,
 // not a field: the words follow the language in use when they are asked for.
 export const eventKindLabel = (type: EventType): string => tr(`event.kind.${type}`)
+
+// An event's title in the middle of a sentence ("Next up: security updates
+// end"). Only its first letter drops to lower case, and not even that when the
+// title opens with a name someone typed ("Netflix renews").
+export const titleInSentence = (e: Pick<HorizonEvent, 'title' | 'name'>): string =>
+  e.name && e.title.startsWith(e.name) ? e.title : e.title.charAt(0).toLocaleLowerCase(textLocale()) + e.title.slice(1)
+
+// The next date ahead that nobody has settled, quiet ones included: a monthly
+// renewal asks for no decision, and it is still the next thing that happens.
+export function nextAhead(events: HorizonEvent[]): HorizonEvent | null {
+  return events.find((e) => e.days >= 0 && e.decision?.state !== 'dismissed' && e.decision?.state !== 'done') ?? null
+}
 
 export const eventKey = (type: EventType, entityId: string, date: Day): string => `${type}:${entityId}:${date}`
 

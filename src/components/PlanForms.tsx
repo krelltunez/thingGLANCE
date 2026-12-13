@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { Trash2, X } from 'lucide-react'
 import type { CoverageType, Cycle, Subscription } from '@/core/types'
-import { DAY, fmtDay, nowIso, today } from '@/core/dates'
+import { DAY, addDays, addMonths, fmtDay, nowIso, today } from '@/core/dates'
 import { CYCLES, cycleLabel, leftOnTerm, money, paidToDate } from '@/core/money'
 import { deleteCoverage, deleteSubscription, saveCoverage, saveSubscription } from '@/db/queries'
 import { useData } from '@/state/data'
@@ -16,6 +16,10 @@ import { Field, Segmented, Sheet, Toggle } from './ui'
 import { cx, num, whoFields, type WhoDraft } from './kit'
 import { usersOf } from '@/core/household'
 import { HouseholdFields, MembersPicker } from './HouseholdFields'
+
+// How long a free trial usually runs, counted from today: one tap in place of
+// working out the date.
+const TRIAL_PRESETS: { n: number; unit: 'day' | 'month' }[] = [{ n: 7, unit: 'day' }, { n: 14, unit: 'day' }, { n: 1, unit: 'month' }, { n: 3, unit: 'month' }]
 
 export function SubscriptionForm({ id, thingId, initialName }: { id?: string; thingId?: string; initialName?: string }) {
   const { t } = useTranslation()
@@ -68,7 +72,11 @@ export function SubscriptionForm({ id, thingId, initialName }: { id?: string; th
   const setStatus = (status: Subscription['status']) => setF((p) => ({ ...p, status, endDate: p.status === 'cancelled' && status !== 'cancelled' ? '' : p.endDate }))
   const amount = num(f.amount)
   const anchorDate = f.status === 'trial' && f.trialEnd ? f.trialEnd : f.anchorDate
-  const valid = !!f.name.trim() && amount != null && !!f.anchorDate && !(f.startDate && f.endDate && f.startDate > f.endDate)
+  // A trial is nothing without the day it ends: saved without one, it took
+  // the renewal date nobody was shown (today) and rang as a renewal due now.
+  // The other doors in (an intent, an assistant) refuse it the same way.
+  const trialUndated = f.status === 'trial' && !f.trialEnd
+  const valid = !!f.name.trim() && amount != null && !!f.anchorDate && !trialUndated && !(f.startDate && f.endDate && f.startDate > f.endDate)
   // What these dates come to, as they stand in the form.
   const draft: Subscription | null = amount != null && anchorDate ? {
     ...(existing ?? { id: '', kind: 'subscription', coversThingIds: [], coversMemberIds: [], name: '', review: false, payerMemberId: null, responsibleMemberId: null, visibility: 'shared', createdAt: openedAt, updatedAt: openedAt }),
@@ -150,7 +158,22 @@ export function SubscriptionForm({ id, thingId, initialName }: { id?: string; th
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {f.status === 'trial'
-            ? <Field label={t('planForm.trialEnds')} hint={t('planForm.trialEndsHint')}><input type="date" className="input" value={f.trialEnd} onChange={(e) => set('trialEnd', e.target.value)} /></Field>
+            ? (
+              <Field label={t('planForm.trialEnds')} hint={trialUndated ? <span className="text-warn">{t('planForm.trialEndsNeeded')}</span> : t('planForm.trialEndsHint')}>
+                <input type="date" className="input" value={f.trialEnd} required onChange={(e) => set('trialEnd', e.target.value)} />
+                <span className="mt-1.5 flex flex-wrap gap-1.5">
+                  {TRIAL_PRESETS.map((p) => {
+                    const day = p.unit === 'day' ? addDays(today(), p.n) : addMonths(today(), p.n)
+                    return (
+                      <button key={`${p.unit}${p.n}`} type="button" data-trial-preset={`${p.n}${p.unit}`} onClick={() => set('trialEnd', day)}
+                        className={cx('h-7 rounded-full border px-2.5 text-xs font-medium transition', f.trialEnd === day ? 'border-accent/50 bg-accent/15 text-accent' : 'border-line/10 bg-bg/40 text-dim hover:text-ink')}>
+                        {p.unit === 'day' ? t('planForm.trialPreset.days', { count: p.n }) : t('planForm.trialPreset.months', { count: p.n })}
+                      </button>
+                    )
+                  })}
+                </span>
+              </Field>
+            )
             : f.status === 'cancelled'
               ? <Field label={t('planForm.accessEnds')} hint={t('planForm.accessEndsHint')}><input type="date" className="input" value={f.endDate} onChange={(e) => set('endDate', e.target.value)} /></Field>
               : <Field label={t('planForm.nextRenewal')} hint={t('planForm.nextRenewalHint')}><input type="date" className="input" value={f.anchorDate} onChange={(e) => set('anchorDate', e.target.value)} /></Field>}

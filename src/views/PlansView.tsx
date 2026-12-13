@@ -7,7 +7,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Eye, EyeOff, Plus, Repeat } from 'lucide-react'
 import type { Subscription } from '@/core/types'
 import { daysFromToday, fmtDay, fmtMonth, today } from '@/core/dates'
-import { cycleShort, forecast, isBilling, isOver, money, monthlyCost, nextRenewal, termEnd } from '@/core/money'
+import { cycleShort, forecast, isBilling, isOver, money, monthlyCost, nextRenewal, termEnd, trialYearlyCost, yearlyCost } from '@/core/money'
 import { planCostByPayer } from '@/core/household'
 import { patchSubscription } from '@/db/queries'
 import { useData } from '@/state/data'
@@ -23,7 +23,9 @@ type NextKind = 'accessEnds' | 'trialConverts' | 'expires' | 'renews' | 'termEnd
 
 function nextDate(s: Subscription): { day: string; what: NextKind } | null {
   if (s.status === 'cancelled') return s.endDate ? { day: s.endDate, what: 'accessEnds' } : null
-  if (s.status === 'trial' && s.trialEnd) return { day: s.trialEnd, what: 'trialConverts' }
+  // A trial saved without the day it ends has no next date to show until
+  // someone gives it one: the row says so instead.
+  if (s.status === 'trial') return s.trialEnd ? { day: s.trialEnd, what: 'trialConverts' } : null
   if (!s.autoRenew) { const day = s.endDate ?? nextRenewal(s); return day ? { day, what: 'expires' } : null }
   const day = nextRenewal(s)
   if (day) return { day, what: 'renews' }
@@ -39,6 +41,7 @@ function PlanRow({ sub }: { sub: Subscription }) {
   const things = sub.coversThingIds.map((id) => d.thingById.get(id)).filter((thing) => !!thing)
   const where = things.length > 1 ? t('plans.row.andMore', { name: things[0].name, count: things.length - 1 }) : things[0]?.name
   const next = nextDate(sub)
+  const undated = sub.status === 'trial' && !sub.trialEnd
   const days = next ? daysFromToday(next.day) : null
   const long = sub.cycle === 'yearly' || sub.cycle === 'quarterly'
   const tone: Tone = days == null || isOver(sub) ? 'dim' : days < 0 ? 'bad' : days <= 14 && (long || sub.review || sub.status === 'trial') ? 'bad' : days <= 30 && long ? 'warn' : 'dim'
@@ -57,6 +60,7 @@ function PlanRow({ sub }: { sub: Subscription }) {
         <span className="block truncate text-xs text-dim">
           {[sub.provider, where, d.multiUser ? d.memberName(sub.payerMemberId) : null].filter(Boolean).join(' · ') || t('plans.row.standalone')}
           {next && <> · {t(`plans.next.${next.what}`, { date: fmtDay(next.day, 'MMM D') })}</>}
+          {undated && <> · <span className="text-warn">{t('plans.row.trialNoEnd')}</span></>}
           {term && <> · {t('plans.row.termEnds', { date: fmtDay(term, 'MMM YYYY') })}</>}
         </span>
       </button>
@@ -86,7 +90,12 @@ export function PlansView() {
 
   const subs = d.visibleSubs
   const live = subs.filter((s) => !isOver(s))
+  // The totals are what is being paid now. A trial is in none of them until
+  // the day it converts; what it would add is said beside them.
   const monthly = subs.reduce((sum, s) => sum + monthlyCost(s), 0)
+  const billing = subs.filter((s) => isBilling(s)).length
+  const trials = subs.filter((s) => trialYearlyCost(s) > 0)
+  const trialYearly = trials.reduce((sum, s) => sum + trialYearlyCost(s), 0)
   const months = useMemo(() => forecast(subs, 12), [subs])
   // Who pays is about the whole household, whatever the member filter is on.
   const byPayer = useMemo(() => planCostByPayer(d.subscriptions), [d.subscriptions])
@@ -96,7 +105,8 @@ export function PlansView() {
   const watch = sorted(live.filter((s) => s.review || s.status === 'trial'))
   const rest = sorted(live.filter((s) => !s.review && s.status !== 'trial'))
   const ended = subs.filter((s) => isOver(s))
-  const reviewMonthly = watch.reduce((sum, s) => sum + monthlyCost(s), 0)
+  // Cancelling a trial gets back what it was about to cost.
+  const reviewYearly = watch.reduce((sum, s) => sum + yearlyCost(s) + trialYearlyCost(s), 0)
 
   if (d.ready && subs.length === 0) {
     return (
@@ -121,12 +131,13 @@ export function PlansView() {
           <div>
             <p className="label">{t('plans.everyMonth')}</p>
             <p className="num mt-1.5 text-3xl font-semibold leading-none text-ink">{money(monthly, currency)}</p>
-            <p className="mt-1.5 text-xs text-dim">{t('plans.across', { count: live.length })}</p>
+            <p className="mt-1.5 text-xs text-dim">{t('plans.across', { count: billing })}</p>
           </div>
           <div>
             <p className="label">{t('plans.everyYear')}</p>
             <p className="num mt-1.5 text-3xl font-semibold leading-none text-ink">{money(monthly * 12, currency, { compact: true })}</p>
             <p className="mt-1.5 text-xs text-dim">{peak && peak.total > 0 ? t('plans.biggestMonth', { month: fmtMonth(peak.month) }) : t('plans.noCharges')}</p>
+            {trialYearly > 0 && <p className="mt-1 text-xs text-dim" data-trial-total>{t('plans.ifTrialsConvert', { count: trials.length, amount: money(trialYearly, currency) })}</p>}
           </div>
           {d.multiUser && byPayer.size > 0 && (
             <div className="col-span-2 lg:col-span-1">
@@ -134,9 +145,9 @@ export function PlansView() {
               <MemberSplit split={byPayer} />
             </div>
           )}
-          {reviewMonthly > 0 && (
+          {reviewYearly > 0 && (
             <div className="col-span-2 rounded-xl border border-accent/20 bg-accent/5 px-3 py-2.5 lg:col-span-1">
-              <p className="text-xs leading-relaxed text-dim"><Eye size={12} className="mr-1 inline text-accent" /><Trans i18nKey="plans.reviewSavings" values={{ amount: money(reviewMonthly * 12, currency) }} components={{ b: <span className="num font-semibold text-ink" /> }} /></p>
+              <p className="text-xs leading-relaxed text-dim"><Eye size={12} className="mr-1 inline text-accent" /><Trans i18nKey="plans.reviewSavings" values={{ amount: money(reviewYearly, currency) }} components={{ b: <span className="num font-semibold text-ink" /> }} /></p>
             </div>
           )}
         </div>

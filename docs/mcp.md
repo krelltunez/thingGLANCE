@@ -105,6 +105,8 @@ A **verdict** says where a thing is in its life: `prime`, `solid`, `watch`, `rep
 | Paid up front, not renewing (a prepaid year) | `auto_renew: false` with `end_date`, the day it expires | Already paid: no renewals, no monthly cost, a `sub-end` date when it expires |
 | Cancelled | `status: "cancelled"` with `end_date`, the day access runs out | No renewals, no cost, a `sub-end` date when access ends |
 
+- A trial (`status: "trial"`, which needs `trial_end`) costs nothing until the day it converts: its `monthly_cost` and `yearly_cost` are 0 and it is in no total. From `trial_end` on it is charged and counted like any other plan, whether or not anyone has changed its status, which is also when its first charge appears in the charges ahead.
+
 ### Reading
 
 ### `thingglance_ping`

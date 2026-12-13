@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Coverage, DataSet, Decision, Subscription, Thing } from './types'
-import { chargesWithin, countedFrom, forecast, isBilling, isOver, leftOnTerm, monthlyCost, nextRenewal, paidToDate, planStart, renewalsBetween, startStatus, termEnd } from './money'
+import { chargesWithin, countedFrom, forecast, isBilling, isOver, isTrialing, leftOnTerm, monthlyCost, nextRenewal, paidToDate, planStart, renewalsBetween, startStatus, termEnd, trialYearlyCost, yearlyCost } from './money'
 import { lifecycle, replacementFund } from './health'
-import { TERM_END_LEAD, attentionQueue, buildHorizon, eventKey, nextEventFor } from './horizon'
+import { TERM_END_LEAD, attentionQueue, buildHorizon, eventKey, nextAhead, nextEventFor, titleInSentence } from './horizon'
 import { buildSnapshot } from './snapshot'
 import { dayOf, packRows, tMinus } from './dates'
 import { CATEGORIES, category, guessCategory } from './categories'
@@ -282,5 +282,62 @@ describe('packing spans into rows', () => {
   })
   it('answers no rows for nothing', () => {
     expect(packRows([], span)).toEqual([])
+  })
+})
+
+describe('a trial and the totals', () => {
+  const trial = sub({ id: 'trial', name: 'Editor', status: 'trial', cycle: 'yearly', amount: 79.99, trialEnd: '2026-11-26', anchorDate: '2026-11-26' })
+
+  it('is in no total before it converts, and says what it would add', () => {
+    expect(isTrialing(trial, REF)).toBe(true)
+    expect(isBilling(trial, REF)).toBe(false)
+    expect(yearlyCost(trial, REF)).toBe(0)
+    expect(trialYearlyCost(trial, REF)).toBeCloseTo(79.99, 2)
+    expect(trialYearlyCost(sub({}), REF)).toBe(0)
+  })
+
+  it('is charged like any plan from the day it converts: the totals and the charges agree', () => {
+    for (const day of ['2026-11-26', '2026-12-01']) {
+      expect(isTrialing(trial, day)).toBe(false)
+      expect(isBilling(trial, day)).toBe(true)
+      expect(yearlyCost(trial, day)).toBeCloseTo(79.99, 2)
+      expect(trialYearlyCost(trial, day)).toBe(0)
+    }
+    // The same day the forecast and the next 30 days start counting it.
+    expect(chargesWithin([trial], REF, 30).map((c) => c.date)).toEqual(['2026-11-26'])
+    expect(chargesWithin([trial], REF, 13)).toEqual([])
+  })
+
+  it('adds nothing when it will not renew, and stays a trial with no end date on record', () => {
+    expect(trialYearlyCost({ ...trial, autoRenew: false }, REF)).toBe(0)
+    expect(trialYearlyCost({ ...trial, endDate: '2026-11-01' }, REF)).toBe(0)
+    const undated = { ...trial, trialEnd: undefined }
+    expect(isTrialing(undated, '2030-01-01')).toBe(true)
+    expect(isBilling(undated, '2030-01-01')).toBe(false)
+  })
+})
+
+describe('the next date ahead', () => {
+  const monthly = sub({ id: 'stream', name: 'Netflix', amount: 13.99, anchorDate: REF })
+
+  it('is a quiet monthly renewal when that is what comes next, though the queue is empty', () => {
+    const events = buildHorizon(data({ things: [thing({ purchaseDate: '2026-06-01' })], coverages: [cov({ endDate: '2027-06-01' })], subscriptions: [monthly] }), { ref: REF })
+    expect(attentionQueue(events)).toEqual([])
+    expect(nextAhead(events)).toMatchObject({ type: 'renewal', subscriptionId: 'stream', days: 0, amount: 13.99, quiet: true })
+  })
+
+  it('skips what is behind and what was settled, and is null with nothing dated', () => {
+    const events = buildHorizon(data({ subscriptions: [monthly] }), { ref: REF })
+    const today = nextAhead(events)!
+    const decided: Decision = { id: 'd1', kind: 'decision', eventKey: today.key, state: 'done', createdAt: stamp, updatedAt: stamp }
+    expect(nextAhead(buildHorizon(data({ subscriptions: [monthly], decisions: [decided] }), { ref: REF }))).toMatchObject({ date: '2026-12-12' })
+    expect(nextAhead(buildHorizon(data({ things: [thing({})] }), { ref: REF }))).toBeNull()
+  })
+
+  it('keeps a typed name as it was typed inside a sentence', () => {
+    expect(titleInSentence({ title: 'Netflix renews', name: 'Netflix' })).toBe('Netflix renews')
+    expect(titleInSentence({ title: 'AppleCare+ ends', name: 'AppleCare+' })).toBe('AppleCare+ ends')
+    expect(titleInSentence({ title: 'Security updates end' })).toBe('security updates end')
+    expect(titleInSentence({ title: 'Planned replacement' })).toBe('planned replacement')
   })
 })

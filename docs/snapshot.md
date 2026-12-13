@@ -30,7 +30,7 @@ Readers are separate programs, and a stored snapshot may have been written by an
 | `scope.viewerId` | member id or null | The member this device belongs to. Null when nobody has claimed it. |
 | `scope.memberId` | member id or null | The member the dated lists were narrowed to. Null for everyone. |
 | `counts` | object | `things` in service, `subscriptions` not cancelled, `attention` (the queue's length), `urgent` (queue items due within two weeks or past), `covered` (things in service under a coverage today). |
-| `burn` | object | `monthly` and `yearly` plan cost, and `replacementMonthly`, the upgrade fund's monthly target. |
+| `burn` | object | `monthly` and `yearly` plan cost, and `replacementMonthly`, the upgrade fund's monthly target. A trial is in neither until the day it converts, and in both from that day on, the day `charges` starts counting it. |
 | `attention` | events | What needs a decision, most pressing first. Capped by the `limit` option (8 by default). |
 | `upcoming` | events | What is coming, soonest first, without routine short-cycle renewals. Same cap. |
 | `charges` | object | What plans will charge over the next 30 days. See below. |

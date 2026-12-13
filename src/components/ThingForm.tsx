@@ -179,7 +179,12 @@ export function ThingForm({ id, initialCategory, initialName }: { id?: string; i
     const draft = fromThing(existing, initialCategory, d.meId)
     return !existing && initialName ? { ...draft, name: initialName } : draft
   })
+  // One year is offered once there is a purchase date to count it from. With
+  // no date nothing is shown as picked, since nothing would be saved: a
+  // warranty someone picks anyway is asked for its date, and said to be
+  // missing if the thing is saved without one.
   const [warrantyYears, setWarrantyYears] = useState(1)
+  const [warrantyPicked, setWarrantyPicked] = useState(false)
   const [supportNote, setSupportNote] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -273,12 +278,23 @@ export function ThingForm({ id, initialCategory, initialName }: { id?: string; i
         }
         ui.close()
         ui.openThing(thing.id)
-        toast({ title: t('thingForm.added', { name: thing.name }), tone: 'ok' })
+        if (warrantyPicked && warrantyYears > 0 && !f.purchaseDate) {
+          // The warranty that was picked had no date to count from.
+          toast({
+            title: t('thingForm.added', { name: thing.name }), body: t('thingForm.warranty.notSaved'),
+            action: { label: t('thingForm.warranty.addNow'), run: () => ui.open({ type: 'coverage', thingId: thing.id }) },
+          }, 9000)
+        } else {
+          toast({ title: t('thingForm.added', { name: thing.name }), tone: 'ok' })
+        }
       }
     } finally {
       setSaving(false)
     }
   }
+
+  const dated = !!f.purchaseDate
+  const warrantyPending = !dated && warrantyPicked && warrantyYears > 0
 
   return (
     <Sheet
@@ -344,14 +360,20 @@ export function ThingForm({ id, initialCategory, initialName }: { id?: string; i
           <div>
             <span className="label mb-1.5 block">{t('thingForm.warranty.label')}</span>
             <div className="flex flex-wrap gap-1.5">
-              {[0, 1, 2, 3].map((y) => (
-                <button key={y} type="button" onClick={() => setWarrantyYears(y)}
-                  className={cx('h-8 rounded-full border px-3 text-[13px] font-medium transition', warrantyYears === y ? 'border-ok/40 bg-ok/15 text-ok' : 'border-line/10 bg-bg/40 text-dim hover:text-ink')}>
-                  {y === 0 ? t('thingForm.warranty.none') : t('thingForm.warranty.years', { count: y })}
-                </button>
-              ))}
+              {[0, 1, 2, 3].map((y) => {
+                const on = (dated || warrantyPicked) && warrantyYears === y
+                return (
+                  <button key={y} type="button" aria-pressed={on} onClick={() => { setWarrantyYears(y); setWarrantyPicked(true) }}
+                    className={cx('h-8 rounded-full border px-3 text-[13px] font-medium transition', !on ? 'border-line/10 bg-bg/40 text-dim hover:text-ink' : dated || y === 0 ? 'border-ok/40 bg-ok/15 text-ok' : 'border-warn/40 bg-warn/15 text-warn')}>
+                    {y === 0 ? t('thingForm.warranty.none') : t('thingForm.warranty.years', { count: y })}
+                  </button>
+                )
+              })}
             </div>
-            <p className="mt-1.5 text-xs text-faint">{f.purchaseDate ? t('thingForm.warranty.fromPurchase') : t('thingForm.warranty.needsDate')}</p>
+            <p className={cx('mt-1.5 text-xs', warrantyPending ? 'text-warn' : 'text-faint')} data-warranty-hint={dated ? 'dated' : warrantyPending ? 'pending' : 'undated'}>
+              {dated ? t('thingForm.warranty.fromPurchase') : warrantyPending ? t('thingForm.warranty.needsDateToKeep') : t('thingForm.warranty.needsDate')}
+              {!dated && <> <button type="button" className="font-medium text-accent hover:underline" onClick={() => set('purchaseDate', today())}>{t('thingForm.warranty.boughtToday')}</button></>}
+            </p>
           </div>
         )}
 

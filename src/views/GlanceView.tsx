@@ -1,16 +1,16 @@
 // The Glance: the one screen that answers "is there anything I should be
 // thinking about?" in a couple of seconds.
 
-import { useMemo } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import dayjs from 'dayjs'
 import { Trans, useTranslation } from 'react-i18next'
 import { ArrowRight, CircleCheck, PiggyBank, Plus, Radar, Sparkles } from 'lucide-react'
 import type { HorizonEvent } from '@/core/types'
 import { DAY, daysBetween, fmtDay, relative, span, today } from '@/core/dates'
-import { EVENT_META, eventKindLabel } from '@/core/horizon'
+import { EVENT_META, eventKindLabel, nextAhead, titleInSentence } from '@/core/horizon'
 import { replacementFund } from '@/core/health'
 import { fundByOwner } from '@/core/household'
-import { chargesWithin, cycleShort, forecast, isOver, money, monthlyCost } from '@/core/money'
+import { chargesWithin, cycleShort, forecast, isOver, money, monthlyCost, trialYearlyCost } from '@/core/money'
 import { useData } from '@/state/data'
 import { useSettings } from '@/state/settings'
 import { useUI } from '@/state/ui'
@@ -32,6 +32,28 @@ function Stat({ label, value, sub, i }: { label: string; value: string; sub: str
       <p className="mt-1.5 truncate text-xs text-dim">{sub}</p>
     </div>
   )
+}
+
+// The line under "All clear": what is being watched, and the next date ahead
+// worked out from the dates themselves. A monthly renewal asks for no decision
+// and is still what happens next, so it is named here with what it costs.
+function Watching({ things, plans, next, item }: { things: string; plans: string; next: HorizonEvent | null; item: ReactElement }) {
+  const { t } = useTranslation()
+  const { currency } = useSettings()
+  if (!next) return <>{t('glance.watching.sentence', { things, plans })}</>
+  const values = { things, plans, title: titleInSentence(next), detail: next.detail, when: relative(next.days), amount: money(next.amount, currency, { cents: true }) }
+  const components = { item }
+  // "for <the thing>" only where the detail is a thing's name: a plan on its
+  // own has no thing, and a trial's detail is its price.
+  const named = !!next.thingId && next.type !== 'trial-end'
+  if (next.amount != null) {
+    return named
+      ? <Trans i18nKey="glance.watching.nextChargeFor" values={values} components={components} />
+      : <Trans i18nKey="glance.watching.nextCharge" values={values} components={components} />
+  }
+  return named
+    ? <Trans i18nKey="glance.watching.nextFor" values={values} components={components} />
+    : <Trans i18nKey="glance.watching.next" values={values} components={components} />
 }
 
 // The strip's backdrop: faint circuit traces in three groups, each breathing
@@ -128,6 +150,7 @@ export function GlanceView() {
   const ref = today()
 
   const monthly = d.visibleSubs.reduce((sum, s) => sum + monthlyCost(s), 0)
+  const trialYearly = d.visibleSubs.reduce((sum, s) => sum + trialYearlyCost(s), 0)
   const fund = useMemo(() => replacementFund(d.activeThings, d.coverages), [d.activeThings, d.coverages])
   const months = useMemo(() => forecast(d.visibleSubs, 12), [d.visibleSubs])
   const fundSplit = useMemo(() => fundByOwner(fund.rows), [fund])
@@ -146,10 +169,13 @@ export function GlanceView() {
     ? t('glance.headline.clear')
     : t('glance.headline.decide', { count: d.queue.length })
   const first = d.queue[0]
-  // "Overdue: <the date> for <the thing>, <when>." The date's title is a button.
+  const ahead = first ? null : nextAhead(d.events)
+  // The date's title is a button, in either sentence.
+  const item = (e: HorizonEvent) => <button type="button" className="font-medium text-ink underline decoration-accent/50 underline-offset-4 hover:decoration-accent" onClick={() => e.thingId ? ui.openThing(e.thingId) : ui.open({ type: 'subscription', id: e.subscriptionId })} />
+  // "Overdue: <the date> for <the thing>, <when>."
   const nextUp = first && {
-    values: { title: first.title.toLowerCase(), detail: first.detail, when: relative(first.days) },
-    components: { item: <button type="button" className="font-medium text-ink underline decoration-accent/50 underline-offset-4 hover:decoration-accent" onClick={() => first.thingId ? ui.openThing(first.thingId) : ui.open({ type: 'subscription', id: first.subscriptionId })} /> },
+    values: { title: titleInSentence(first), detail: first.detail, when: relative(first.days) },
+    components: { item: item(first) },
   }
 
   if (d.ready && d.things.length === 0 && d.subscriptions.length === 0) {
@@ -177,15 +203,20 @@ export function GlanceView() {
             <p className="mt-2 text-sm leading-relaxed text-dim lg:text-[15px]">
               {nextUp
                 ? (first.days < 0 ? <Trans i18nKey="glance.next.overdue" {...nextUp} /> : <Trans i18nKey="glance.next.upcoming" {...nextUp} />)
-                : t('glance.watching.sentence', {
-                  things: t('glance.watching.things', { count: d.activeThings.length }),
-                  plans: t('glance.watching.plans', { count: d.visibleSubs.filter((s) => !isOver(s)).length }),
-                })}
+                : (
+                  <Watching
+                    things={t('glance.watching.things', { count: d.activeThings.length })}
+                    plans={t('glance.watching.plans', { count: d.visibleSubs.filter((s) => !isOver(s)).length })}
+                    next={ahead} item={ahead ? item(ahead) : <span />}
+                  />
+                )}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
             <Stat i={0} label={t('glance.stat.inService')} value={String(d.activeThings.length)} sub={t('glance.stat.underCoverage', { count: covered })} />
-            <Stat i={1} label={t('glance.stat.plansMonth')} value={money(monthly, currency)} sub={t('glance.stat.aYear', { amount: money(monthly * 12, currency, { compact: true }) })} />
+            <Stat i={1} label={t('glance.stat.plansMonth')} value={money(monthly, currency)} sub={trialYearly > 0
+              ? t('glance.stat.aYearPlusTrials', { amount: money(monthly * 12, currency, { compact: true }), trials: money(trialYearly, currency, { compact: true }) })
+              : t('glance.stat.aYear', { amount: money(monthly * 12, currency, { compact: true }) })} />
             <Stat i={2} label={t('glance.stat.next30')} value={money(next30.total, currency)} sub={t('glance.stat.charges', { count: next30.count })} />
             <Stat i={3} label={t('glance.fund.title')} value={money(fund.monthly, currency)} sub={t('glance.stat.monthlyTarget')} />
           </div>

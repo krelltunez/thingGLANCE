@@ -27,13 +27,28 @@ export const termEnd = (s: Pick<Subscription, 'status' | 'autoRenew' | 'endDate'
 export const isOver = (s: Pick<Subscription, 'status' | 'autoRenew' | 'endDate'>, ref: Day = today()): boolean =>
   s.status === 'cancelled' || (termEnd(s) ?? ref) < ref
 
+// Still a free trial: the day it converts has not come. From that day on it
+// is charged like any other plan, whether or not anyone has moved it to
+// "active", which is the rule chargesWithin() and forecast() already keep. A
+// trial with no end date on record (every door in asks for one now; an older
+// row may lack it) has not said when it converts, so it stays a trial.
+export const isTrialing = (s: Pick<Subscription, 'status' | 'trialEnd'>, ref: Day = today()): boolean =>
+  s.status === 'trial' && !(s.trialEnd && s.trialEnd <= ref)
+
+const renewsOn = (s: Subscription, ref: Day): boolean => s.autoRenew && !(s.endDate && s.endDate <= ref)
+
 // A subscription that still costs money going forward. A term that has run
-// out costs nothing more.
+// out costs nothing more, and a trial costs nothing until it converts.
 export const isBilling = (s: Subscription, ref: Day = today()): boolean =>
-  s.status === 'active' && s.autoRenew && !(s.endDate && s.endDate <= ref)
+  (s.status === 'active' || (s.status === 'trial' && !isTrialing(s, ref))) && renewsOn(s, ref)
 
 export const yearlyCost = (s: Subscription, ref: Day = today()): number => (isBilling(s, ref) ? s.amount * perYear(s.cycle) : 0)
 export const monthlyCost = (s: Subscription, ref: Day = today()): number => yearlyCost(s, ref) / 12
+
+// What a trial will add a year once it converts, if nobody cancels it first.
+// It is in no total until then: a figure that includes it says so beside it.
+export const trialYearlyCost = (s: Subscription, ref: Day = today()): number =>
+  isTrialing(s, ref) && renewsOn(s, ref) ? s.amount * perYear(s.cycle) : 0
 
 // Where a plan's start stands. 'recorded': the day is on record. 'unknown':
 // it began before it was tracked, and whoever entered it said so. 'not_set':

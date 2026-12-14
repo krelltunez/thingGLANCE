@@ -51,7 +51,7 @@ thingGLANCE on a Stream Deck: what is waiting on a decision, on your keys, settl
 
 ## The plugin
 
-`stream-deck-plugin/`, with its own `package.json` and lockfile: `@elgato/streamdeck` v3 (SDK 2, Node 20; Stream Deck 7.1 or later).
+`stream-deck-plugin/`, with its own `package.json` and lockfile: `@elgato/streamdeck` v3 (manifest `SDKVersion` 3, Node 24; Stream Deck 7.1 or later).
 
 - **What each key shows is a pure function** of the app's state (`src/keys.ts`), so it is tested without Stream Deck. Keys are drawn as SVG (`src/render.ts`), 144 by 144 on a key and 200 by 100 on a Stream Deck + touch strip.
 - **The connection** (`src/connection.ts`) is one socket with no `Origin`, reconnecting with backoff from 1 to 30 seconds. Every command carries a `clientId` and waits up to five seconds for its answer.
@@ -77,6 +77,8 @@ Then `npm run validate` and `npm run pack` in `stream-deck-plugin/` check the ma
 ### Releasing it
 
 The plugin's version is its own, not the app's. When the plugin changed, bump `Version` in the manifest (four parts, `1.0.1.0`) and `version` in `stream-deck-plugin/package.json` before tagging. Publishing on the Elgato Marketplace is a manual step **(yours)**: install the `.streamDeckPlugin` from the release on a machine with Stream Deck 7.1 or later, check a Queue key against the running app, then submit it in the maker portal with the release notes (no em dashes).
+
+The Marketplace takes only DRM-protected plugins, and the manifest is what turns DRM on: `SDKVersion` 3, `UUID` equal to the plugin's identifier, and `Software.MinimumVersion` 6.9 or later (it is 7.1). Maker Console encrypts the files when it processes the upload, so the plugin never reads its own `manifest.json` at runtime and never writes into its `.sdPlugin` folder (the SDK's `logs/` is made at runtime and is fine). The `.streamDeckPlugin` on the GitHub release stays unprotected; a protected build for testing is downloaded from the product's Versions tab in Maker Console after an upload with "Publish after review" unchecked.
 
 ## Not checked on hardware
 

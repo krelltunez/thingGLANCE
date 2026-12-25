@@ -61,6 +61,15 @@ async function open(screen, { welcomed = true } = {}) {
 }
 
 const box = (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height } })
+// What a fold settles into, given a moment: a loaded CI machine draws the new
+// size in more than one step.
+const settles = async (test) => {
+  for (let i = 0; i < 20; i++) {
+    if (await test()) return true
+    await new Promise((done) => setTimeout(done, 100))
+  }
+  return false
+}
 const inside = (b, top, bottom) => b.top >= top - 1 && b.bottom <= bottom + 1
 const show = (b) => JSON.stringify(b)
 // Panels slide in.
@@ -133,6 +142,12 @@ async function measure(name, screen) {
   const told = await box(toast)
   ok('a toast sits above the tabs', told.bottom <= navTop, `${show(told)} nav ${navTop}`)
 
+  // The rest of the queue, faster than the toasts go away.
+  for (let i = 1; i < rows; i++) { await page.keyboard.press('x'); await page.waitForTimeout(120) }
+  await settle(page)
+  const pile = await box(page.locator('.z-70 > .panel').locator('visible=true').first())
+  ok(`${rows} toasts at once stay on the screen`, rows > 3 && pile.top >= top, show(pile))
+
   await page.getByRole('button', { name: 'Add', exact: true }).locator('visible=true').click()
   const pick = await box(page.getByRole('button', { name: 'A thing', exact: true }))
   ok('the add menu is in sight', inside(pick, top, navTop), show(pick))
@@ -196,10 +211,13 @@ async function fold() {
     await resize(size)
     ok(`${to}, the form keeps what was typed`, await field.inputValue() === 'Half a na' && await notes.inputValue() === 'typed before the fold')
     const kept = await notes.evaluate((el) => el.dataset.same === 'yes' && document.activeElement === el)
-    const at = await box(notes)
-    const body = await box(scroller(page))
+    let at, body
     // A field taller than what is left of the form is in sight if it fills it.
-    ok(`${to}, the field being typed in is still that field, and in sight`, kept && at.top < body.bottom - 20 && at.bottom > body.top + 20, `${show(at)} in ${show(body)}`)
+    const seen = await settles(async () => {
+      at = await box(notes); body = await box(scroller(page))
+      return at.top < body.bottom - 20 && at.bottom > body.top + 20
+    })
+    ok(`${to}, the field being typed in is still that field, and in sight`, kept && seen, `${show(at)} in ${show(body)}`)
   }
   await page.keyboard.press('Escape')
 
@@ -221,13 +239,13 @@ async function fold() {
   const place = () => track.evaluate((el) => el.scrollLeft)
   ok('the Horizon opens on two years on a wide screen', await range() === '2 yr', await range())
   await resize(COVER)
-  ok('closed, it takes the phone\'s one year', await range() === '1 yr', await range())
+  ok('closed, it takes the phone\'s one year', await settles(async () => await range() === '1 yr'), await range())
   // 86px a month closed, 54 opened: the same month has to stay at the edge.
-  await track.evaluate((el) => { el.scrollLeft = 430 })
-  await page.waitForTimeout(100)
+  await track.evaluate((el) => new Promise((seen) => { el.addEventListener('scroll', () => setTimeout(seen, 50), { once: true }); el.scrollLeft = 430 }))
   await resize(INNER)
-  const months = await place() / 54
-  ok('opened again, the same month is at the left edge', await range() === '2 yr' && Math.abs(months - 5) < 0.1, `${await range()}, ${months} months in`)
+  let months
+  const same = await settles(async () => { months = await place() / 54; return await range() === '2 yr' && Math.abs(months - 5) < 0.1 })
+  ok('opened again, the same month is at the left edge', same, `${await range()}, ${months} months in`)
   await page.getByRole('tab', { name: '5 yr' }).click()
   await resize(COVER)
   ok('a range that was picked stays', await range() === '5 yr', await range())

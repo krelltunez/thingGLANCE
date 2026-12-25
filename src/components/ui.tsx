@@ -152,7 +152,8 @@ export function Sheet({ title, subtitle, onClose, children, footer, width = 'max
 export function Toasts() {
   const toasts = useToasts()
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem_+_max(0.5rem,env(safe-area-inset-bottom)))] z-70 flex flex-col items-center gap-2 px-4 short:bottom-[calc(3.5rem_+_max(0.5rem,env(safe-area-inset-bottom)))] lg:bottom-6">
+    // A short screen has room for the newest three; more would run off its top.
+    <div className="pointer-events-none fixed inset-x-0 short:[&>*:nth-last-child(n+4)]:hidden bottom-[calc(4.75rem_+_max(0.5rem,env(safe-area-inset-bottom)))] z-70 flex flex-col items-center gap-2 px-4 short:bottom-[calc(3.5rem_+_max(0.5rem,env(safe-area-inset-bottom)))] lg:bottom-6">
       {toasts.map((t) => (
         <div key={t.id} className="panel pointer-events-auto flex max-w-md animate-rise items-center gap-3 !bg-raised px-4 py-3 shadow-2xl">
           <span className={cx('h-2 w-2 shrink-0 rounded-full', TONES[t.tone ?? 'accent'].solid)} />

@@ -121,7 +121,7 @@ export function CommandPalette({ initialQuery = '' }: { initialQuery?: string })
 
   let lastGroup: CommandGroup | null = null
   return (
-    <div className="fixed inset-0 z-60 flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-60 flex items-start justify-center px-4 pt-[12vh] short:pt-[calc(env(safe-area-inset-top)_+_8px)]" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-[2px]" onClick={ui.close} />
       <div className="panel hud relative w-full max-w-xl animate-pop overflow-hidden !bg-panel shadow-2xl">
         <div className="flex items-center gap-3 border-b border-line/10 px-4">
@@ -130,7 +130,7 @@ export function CommandPalette({ initialQuery = '' }: { initialQuery?: string })
           {/* eslint-disable-next-line i18next/no-literal-string -- the name of a key */}
           <kbd className="label rounded border border-line/15 px-1.5 py-0.5">esc</kbd>
         </div>
-        <div ref={listRef} className="scrollbar-thin max-h-[52vh] overflow-y-auto p-2">
+        <div ref={listRef} className="scrollbar-thin max-h-[52vh] overflow-y-auto p-2 short:max-h-[calc(100svh_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom)_-_67px)]">
           {commands.length === 0 && <p className="px-3 py-6 text-center text-sm text-dim">{t('overlays.palette.nothing', { q })}</p>}
           {commands.map((c, i) => {
             const header = c.group !== lastGroup
@@ -201,14 +201,16 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   ]
   return (
     <div className="app-bg fixed inset-0 z-50 overflow-y-auto">
-      <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-6 py-12">
+      <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-6 py-12 short:pb-[calc(env(safe-area-inset-bottom)_+_16px)] short:pt-[calc(env(safe-area-inset-top)_+_16px)]">
         <div className="animate-rise">
-          <Wordmark className="text-4xl sm:text-5xl" />
-          <p className="mt-3 text-lg text-dim">{t('overlays.welcome.tagline')}</p>
+          <Wordmark className="text-4xl short:text-3xl sm:text-5xl sm:short:text-3xl" />
+          <p className="mt-3 text-lg text-dim short:mt-1 short:text-base">{t('overlays.welcome.tagline')}</p>
         </div>
-        <div className="stagger mt-10 space-y-3">
+        {/* On a short screen the buttons come before the points: below them they
+            would be off the screen with nothing to say so. */}
+        <div className="stagger mt-10 space-y-3 short:order-1 short:mt-4 short:space-y-2">
           {points.map((p, i) => (
-            <div key={p.id} style={{ '--i': i + 2 } as React.CSSProperties} className="panel flex items-start gap-4 p-4">
+            <div key={p.id} style={{ '--i': i + 2 } as React.CSSProperties} className="panel flex items-start gap-4 p-4 short:gap-3 short:p-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent/10 text-accent"><p.icon size={19} /></span>
               <div>
                 <p className="text-[15px] font-semibold text-ink">{p.title}</p>
@@ -217,14 +219,14 @@ export function Welcome({ onDone }: { onDone: () => void }) {
             </div>
           ))}
         </div>
-        <div className="mt-10 flex animate-rise flex-col gap-2.5 whitespace-nowrap sm:flex-row sm:flex-wrap" style={{ animationDelay: '260ms' }}>
+        <div className="mt-10 flex animate-rise short:mt-4 flex-col gap-2.5 whitespace-nowrap sm:flex-row sm:flex-wrap" style={{ animationDelay: '260ms' }}>
           <button type="button" className="btn-primary h-11 px-5" disabled={busy} onClick={() => { setBusy(true); void loadSamples().then(finish) }}>
             <Sparkles size={16} /> {t('overlays.welcome.explore')}
           </button>
           <button type="button" className="btn h-11 px-5" onClick={() => { finish(); ui.open({ type: 'thing' }) }}>{t('overlays.welcome.addFirst')} <ArrowRight size={15} /></button>
           <button type="button" className="btn-ghost h-11" onClick={() => { finish(); ui.open({ type: 'settings', section: 'vault' }) }}><Cloud size={15} /> {t('overlays.welcome.alreadySync')}</button>
         </div>
-        <p className="mt-6 text-xs leading-relaxed text-faint">{t('overlays.welcome.footnote')}</p>
+        <p className="mt-6 text-xs leading-relaxed text-faint short:order-2 short:mt-3">{t('overlays.welcome.footnote')}</p>
       </div>
     </div>
   )

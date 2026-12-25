@@ -49,6 +49,8 @@ CI runs all of these on every pull request:
 | `npm run audit` | `npm audit` over both lockfiles, against the advisories already triaged |
 | `npm run audit:deprecated` | Deprecated package versions, the same way |
 
+If your change touches where something sits on screen, run `npm run test:viewports`. It measures the app at short and folding screen sizes ([docs/viewports.md](docs/viewports.md)) and needs only Chrome.
+
 If your change touches sync, the household roster or intents, also run `npm run test:e2e`. It drives two browsers against a real GLANCEvault; the header of [e2e/vault-sync.mjs](e2e/vault-sync.mjs) has the one-liner that starts a local one.
 
 If you're adding non-trivial logic (dates, costs, renewals, reminders, sync), add a test beside it. Most of the logic lives in `src/core`, which has no React, database or DOM in it, so it is easy to test on its own.

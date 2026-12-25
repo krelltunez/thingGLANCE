@@ -79,7 +79,7 @@ export function EventRow({ event, compact = false }: { event: HorizonEvent; comp
     // focusing the open button, so the selection is the row around the focus.
     // The margins keep a row stepped to clear the header and the tab bar.
     <div data-date-row={event.key}
-      className="group flex scroll-mb-28 scroll-mt-20 items-center gap-3 rounded-xl border border-line/10 bg-raised/40 px-3 py-2.5 transition hover:border-line/25 hover:bg-raised/70 lg:scroll-mb-6 [&:has([data-row-open]:focus-visible)]:border-accent/60 [&:has([data-row-open]:focus-visible)]:bg-raised/70">
+      className="group flex scroll-mb-28 scroll-mt-20 short:scroll-mt-12 items-center gap-3 rounded-xl border border-line/10 bg-raised/40 px-3 py-2.5 transition hover:border-line/25 hover:bg-raised/70 lg:scroll-mb-6 [&:has([data-row-open]:focus-visible)]:border-accent/60 [&:has([data-row-open]:focus-visible)]:bg-raised/70">
       <TBadge days={event.days} tone={tone} />
       <span className={cx('hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:flex', TONES[meta.tone].soft)}><Icon size={15} /></span>
       <button type="button" data-row-open className="min-w-0 flex-1 text-left focus-visible:outline-none" onClick={() => actions.openEvent(event)}>

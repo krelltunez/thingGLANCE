@@ -18,6 +18,7 @@
     "pretest": "node stream-deck-plugin/scripts/gen-assets.mjs",
     "test": "vitest run",
     "test:e2e": "node e2e/vault-sync.mjs",
+    "test:viewports": "node e2e/viewports.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:debug": "./build-android.sh",

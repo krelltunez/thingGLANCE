@@ -1,11 +1,11 @@
 // The component kit. Small, dependency-free primitives every screen shares.
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X, type LucideIcon } from 'lucide-react'
 import { tMinus } from '@/core/dates'
 import { dismissToast, useToasts } from '@/state/toast'
-import { TONES, cx, useEscape, type Tone } from './kit'
+import { TONES, cx, useEscape, useKeepFocusInView, type Tone } from './kit'
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
@@ -125,19 +125,25 @@ export function Sheet({ title, subtitle, onClose, children, footer, width = 'max
 }) {
   const { t } = useTranslation()
   useEscape(onClose)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useKeepFocusInView(bodyRef)
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6 sm:short:p-2" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
-      <div className={cx('panel hud relative flex max-h-[min(92svh,calc(100svh_-_env(safe-area-inset-top)_-_8px))] w-full animate-slide-up flex-col rounded-b-none !bg-panel sm:max-h-[86svh] sm:animate-pop sm:rounded-b-2xl', width, className)}>
-        <header className="flex items-start justify-between gap-4 border-b border-line/10 px-5 py-4">
+      <div className={cx('panel hud relative flex max-h-[min(92svh,calc(100svh_-_env(safe-area-inset-top)_-_8px))] w-full animate-slide-up flex-col rounded-b-none !bg-panel sm:max-h-[86svh] sm:short:max-h-[calc(100svh_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom)_-_16px)] sm:animate-pop sm:rounded-b-2xl', width, className)}>
+        <header className="flex items-start justify-between gap-4 border-b border-line/10 px-5 py-4 short:items-center short:py-2">
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold text-ink">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-xs text-dim">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-dim short:hidden">{subtitle}</p>}
           </div>
-          <button type="button" className="icon-btn -mr-1.5 -mt-1 h-8 w-8" onClick={onClose} aria-label={t('common.close')}><X size={16} /></button>
+          <button type="button" className="icon-btn -mr-1.5 -mt-1 h-8 w-8 short:mt-0" onClick={onClose} aria-label={t('common.close')}><X size={16} /></button>
         </header>
-        <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-5">{children}</div>
-        {footer && <footer className="safe-bottom flex items-center justify-end gap-2 border-t border-line/10 px-5 py-3">{footer}</footer>}
+        <div ref={bodyRef} className={cx('scrollbar-thin flex-1 overflow-y-auto px-5 pt-5 short:pt-3', footer ? 'pb-5 short:pb-3' : 'safe-end')}>
+          {/* A short screen has no room to hold this in place: it scrolls. */}
+          {subtitle && <p className="mb-3 hidden text-xs text-dim short:block">{subtitle}</p>}
+          {children}
+        </div>
+        {footer && <footer className="safe-bottom flex items-center justify-end gap-2 border-t border-line/10 px-5 pt-3 short:pt-2">{footer}</footer>}
       </div>
     </div>
   )
@@ -146,7 +152,7 @@ export function Sheet({ title, subtitle, onClose, children, footer, width = 'max
 export function Toasts() {
   const toasts = useToasts()
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-70 flex flex-col items-center gap-2 px-4 lg:bottom-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem_+_max(0.5rem,env(safe-area-inset-bottom)))] z-70 flex flex-col items-center gap-2 px-4 short:bottom-[calc(3.5rem_+_max(0.5rem,env(safe-area-inset-bottom)))] lg:bottom-6">
       {toasts.map((t) => (
         <div key={t.id} className="panel pointer-events-auto flex max-w-md animate-rise items-center gap-3 !bg-raised px-4 py-3 shadow-2xl">
           <span className={cx('h-2 w-2 shrink-0 rounded-full', TONES[t.tone ?? 'accent'].solid)} />

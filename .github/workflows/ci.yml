@@ -140,6 +140,26 @@ jobs:
           path: desktop-smoke.png
           if-no-files-found: ignore
 
+  # Short screens and folds (docs/viewports.md), measured in the Chrome the
+  # runner ships with.
+  viewports:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Measure
+        run: npm run test:viewports
+
   # The self-hosting image has to keep building. Nothing is pushed from here;
   # publishing is the release workflow's job.
   image:

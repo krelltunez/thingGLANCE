@@ -108,7 +108,7 @@ export function ThingDetail({ thingId }: { thingId: string }) {
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-[2px]" onClick={() => ui.openThing(null)} />
       <aside className="relative flex h-full w-full max-w-[560px] animate-slide-in flex-col border-l border-line/15 bg-panel shadow-2xl">
-        <header className="safe-top flex items-center gap-2 border-b border-line/10 px-4 pb-3">
+        <header className="safe-top flex items-center gap-2 border-b border-line/10 px-4 pb-3 short:safe-top-tight short:pb-1.5">
           <button type="button" className="icon-btn h-8 w-8" onClick={() => ui.openThing(null)} aria-label={t('common.close')}><X size={16} /></button>
           <span className="label flex-1 truncate pl-1">{categoryLabel(thing.category)}{thing.sample ? ` · ${t('common.sample')}` : ''}</span>
           <button type="button" className="icon-btn h-8 w-8" title={thing.pinned ? t('detail.unpin') : t('detail.pin')} onClick={() => void updateThing(thing.id, { pinned: !thing.pinned })}>
@@ -117,7 +117,7 @@ export function ThingDetail({ thingId }: { thingId: string }) {
           <button type="button" className="btn h-8" onClick={() => ui.open({ type: 'thing', id: thing.id })}><Pencil size={14} /> {t('common.edit')}</button>
         </header>
 
-        <div className="scrollbar-thin flex-1 space-y-6 overflow-y-auto px-5 py-5">
+        <div className="scrollbar-thin flex-1 safe-end space-y-6 overflow-y-auto px-5 pt-5 short:space-y-4 short:pt-3">
           <section className="flex items-start gap-4">
             <ThingAvatar thing={thing} size={72} className="!rounded-2xl" />
             <div className="min-w-0 flex-1">

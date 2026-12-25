@@ -194,7 +194,7 @@ export function GlanceView() {
 
   return (
     <div className="space-y-4 lg:space-y-5">
-      <section className="panel hud overflow-hidden p-5 lg:p-7">
+      <section className="panel hud overflow-hidden p-5 short:p-4 lg:p-7">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-center">
           <div className="animate-rise">
             <p className="label flex items-center gap-2">

@@ -2,7 +2,7 @@
 // your own replacement plan are bars; renewals are dots; today is the line
 // everything moves toward.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { Telescope } from 'lucide-react'
@@ -12,6 +12,7 @@ import { chargeDays, cycleShort, isBilling, isOver, money, termEnd } from '@/cor
 import { useData } from '@/state/data'
 import { useSettings } from '@/state/settings'
 import { useUI } from '@/state/ui'
+import { useMediaQuery } from '@/state/useMediaQuery'
 import { Empty, Segmented } from '@/components/ui'
 import { cx } from '@/components/kit'
 import { EventRow, ThingAvatar } from '@/components/parts'
@@ -35,17 +36,41 @@ const COVER_STEP = 19
 // that line's height (zero from `sm` up); see the section's class names.
 const lanePad = (px: number) => `calc(${px}px + var(--lane-pad))`
 const NAME_TAG = 'sticky left-2 z-[5] mt-[3px] inline-flex h-[17px] max-w-[72vw] items-center rounded bg-panel/85 px-1 text-[12px] font-medium text-ink sm:hidden'
-const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
+const PHONE = '(max-width: 639px)'
 
 export function HorizonView() {
   const { t } = useTranslation()
   const d = useData()
   const ui = useUI()
   const { currency } = useSettings()
-  // A phone starts on the closest view: it has a third of the width to show it in.
-  const [range, setRange] = useState<Range>(() => (isPhone() ? '1y' : '2y'))
+  // A phone starts on the closest view: it has a third of the width to show it
+  // in. Until a range is picked this follows the screen, so a foldable opened
+  // out gets the wider one; a picked range stays through a fold.
+  const phone = useMediaQuery(PHONE)
+  const [picked, setRange] = useState<Range | null>(null)
+  const range = picked ?? (phone ? '1y' : '2y')
 
   const { months, px } = RANGES[range]
+  // A range has its own scale, so the same scroll offset is another date. Keep
+  // the date at the left edge where it was. The offset is the last one the user
+  // scrolled to: a wider screen clamps the element's own before the range
+  // changes, and that scroll is told apart by its width, which the observer
+  // has not seen yet (it reports after a frame's scroll and media events).
+  const [track, setTrack] = useState<HTMLDivElement | null>(null)
+  const scrolled = useRef({ left: 0, px, width: 0 })
+  useEffect(() => {
+    if (!track) return
+    const seen = new ResizeObserver(() => { scrolled.current.width = track.clientWidth })
+    seen.observe(track)
+    return () => seen.disconnect()
+  }, [track])
+  useLayoutEffect(() => {
+    const at = scrolled.current
+    if (!track || at.px === px) return
+    at.left = (at.left / at.px) * px
+    at.px = px
+    track.scrollLeft = at.left
+  }, [px, track])
   const start = dayjs().startOf('month').subtract(LEAD_IN_MONTHS, 'month')
   const totalMonths = months + LEAD_IN_MONTHS
   const end = start.add(totalMonths, 'month')
@@ -172,7 +197,7 @@ export function HorizonView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-ink">{t('horizon.title')}</h1>
-          <p className="text-sm text-dim">{t('horizon.subtitle')}</p>
+          <p className="text-sm text-dim short:hidden">{t('horizon.subtitle')}</p>
         </div>
         <Segmented value={range} onChange={setRange} options={[{ id: '1y', label: t('horizon.rangeYears', { count: 1 }) }, { id: '2y', label: t('horizon.rangeYears', { count: 2 }) }, { id: '3y', label: t('horizon.rangeYears', { count: 3 }) }, { id: '5y', label: t('horizon.rangeYears', { count: 5 }) }]} />
       </div>
@@ -203,7 +228,8 @@ export function HorizonView() {
           </div>
 
           {/* Track */}
-          <div className="scrollbar-thin flex-1 overflow-x-auto">
+          <div ref={setTrack} className="scrollbar-thin flex-1 overflow-x-auto" data-horizon-track
+            onScroll={(e) => { if (e.currentTarget.clientWidth === scrolled.current.width) scrolled.current.left = e.currentTarget.scrollLeft }}>
             <div className="relative" style={{ width: totalMonths * px, minWidth: '100%' }}>
               {Array.from({ length: totalMonths }, (_, i) => {
                 const m = start.add(i, 'month')

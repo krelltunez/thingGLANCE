@@ -133,14 +133,14 @@ function AddMenu({ onOpen, variant }: { onOpen: (m: Modal) => void; variant: 'he
       {variant === 'header'
         ? <button type="button" className="btn-primary" onClick={() => setOpen((v) => !v)}><Plus size={16} /> {t('common.add')}</button>
         : <button type="button" aria-label={t('common.add')} onClick={() => setOpen((v) => !v)}
-            className={cx('flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-ink shadow-[0_8px_24px_-6px_rgb(var(--accent)/0.7)] transition active:scale-95', open && 'rotate-45')}>
+            className={cx('flex h-12 w-12 short:h-10 short:w-10 items-center justify-center rounded-2xl bg-accent text-accent-ink shadow-[0_8px_24px_-6px_rgb(var(--accent)/0.7)] transition active:scale-95', open && 'rotate-45')}>
             <Plus size={22} />
           </button>}
       {open && (
         // Placed by this wrapper, animated by the panel inside it. The pop
         // animation drives `transform`, so on one element it would override
         // the centring translate until it finished and the menu would jump.
-        <div className={cx('absolute z-50 w-48', variant === 'header' ? 'right-0 top-11' : 'bottom-14 left-1/2 -translate-x-1/2')}>
+        <div className={cx('absolute z-50 w-48', variant === 'header' ? 'right-0 top-11' : 'bottom-14 short:bottom-12 left-1/2 -translate-x-1/2')}>
           <div className={cx('panel animate-pop !bg-raised p-1.5 shadow-2xl', variant === 'fab' && 'origin-bottom')}>
             <button type="button" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-accent/15" onClick={() => pick({ type: 'thing' })}><Package size={15} className="text-accent" /> {t('app.add.thing')}</button>
             <button type="button" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-accent/15" onClick={() => pick({ type: 'subscription' })}><Repeat size={15} className="text-sub" /> {t('app.add.plan')}</button>
@@ -175,8 +175,11 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
 
   return (
     <div className="app-bg flex min-h-full flex-col">
-      <header className="app-header safe-top sticky top-0 z-30 border-b border-line/10 bg-bg/75 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1560px] items-center gap-3 px-4 lg:h-16 lg:gap-5 lg:px-8">
+      {/* On a short screen the header scrolls away with the page, and this
+          keeps the page from showing through the status bar. */}
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-30 hidden h-[env(safe-area-inset-top)] bg-bg/85 backdrop-blur-md short:block" />
+      <header className="app-header safe-top sticky top-0 z-30 short:safe-top-tight short:static border-b border-line/10 bg-bg/75 backdrop-blur-md">
+        <div className="mx-auto flex h-14 short:h-11 max-w-[1560px] items-center gap-3 px-4 lg:h-16 lg:gap-5 lg:px-8">
           <button type="button" className="shrink-0 text-left leading-none" onClick={() => setView('glance')}>
             <Wordmark className="text-[22px] lg:text-2xl" />
             <span className="label mt-1 hidden !text-[9px] !normal-case !tracking-wide lg:block">{t('app.header.tagline')}</span>
@@ -211,7 +214,7 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 pb-32 pt-5 lg:px-8 lg:pb-14 lg:pt-7">
+      <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 pb-32 pt-5 short:pb-28 short:pt-3 lg:px-8 lg:pb-14 lg:pt-7">
         <WhoBanner />
         {samples > 0 && (
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-accent/20 bg-accent/[0.06] px-3.5 py-2 text-xs text-dim lg:mb-5">
@@ -224,7 +227,7 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
       </main>
 
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/10 bg-bg/85 backdrop-blur-md lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5 items-center px-2 pt-1.5">
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center px-2 pt-1.5 short:pt-1">
           {VIEWS.slice(0, 2).map((v) => <TabButton key={v.id} v={v} active={view === v.id} onClick={() => setView(v.id)} badge={v.id === 'glance' ? d.queue.length : 0} />)}
           <div className="flex justify-center"><AddMenu onOpen={open} variant="fab" /></div>
           {VIEWS.slice(2).map((v) => <TabButton key={v.id} v={v} active={view === v.id} onClick={() => setView(v.id)} badge={0} />)}
@@ -248,7 +251,7 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
 function TabButton({ v, active, onClick, badge }: { v: (typeof VIEWS)[number]; active: boolean; onClick: () => void; badge: number }) {
   const { t } = useTranslation()
   return (
-    <button type="button" onClick={onClick} className={cx('relative flex flex-col items-center gap-1 py-1.5 text-[10px] font-medium transition', active ? 'text-accent' : 'text-faint')}>
+    <button type="button" onClick={onClick} className={cx('relative flex flex-col items-center gap-1 py-1.5 short:gap-0.5 short:py-0 text-[10px] short:leading-3 font-medium transition', active ? 'text-accent' : 'text-faint')}>
       <v.icon size={20} strokeWidth={active ? 2.2 : 1.8} />
       {t(`app.nav.${v.id}`)}
       {badge > 0 && <span className="num absolute right-[22%] top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-accent-ink">{badge}</span>}

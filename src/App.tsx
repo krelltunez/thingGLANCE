@@ -178,7 +178,7 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
       {/* On a short screen the header scrolls away with the page, and this
           keeps the page from showing through the status bar. */}
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-30 hidden h-[env(safe-area-inset-top)] bg-bg/85 backdrop-blur-md short:block" />
-      <header className="app-header safe-top sticky top-0 z-30 short:safe-top-tight short:static border-b border-line/10 bg-bg/75 backdrop-blur-md">
+      <header className="app-header safe-top safe-x sticky top-0 z-30 short:safe-top-tight short:static border-b border-line/10 bg-bg/75 backdrop-blur-md">
         <div className="mx-auto flex h-14 short:h-11 max-w-[1560px] items-center gap-3 px-4 lg:h-16 lg:gap-5 lg:px-8">
           <button type="button" className="shrink-0 text-left leading-none" onClick={() => setView('glance')}>
             <Wordmark className="text-[22px] lg:text-2xl" />
@@ -214,7 +214,7 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 pb-32 pt-5 short:pb-28 short:pt-3 lg:px-8 lg:pb-14 lg:pt-7">
+      <main className="mx-auto w-full max-w-[1560px] flex-1 safe-x [--gutter:1rem] pb-32 pt-5 short:pb-28 short:pt-3 lg:[--gutter:2rem] lg:pb-14 lg:pt-7">
         <WhoBanner />
         {samples > 0 && (
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-accent/20 bg-accent/[0.06] px-3.5 py-2 text-xs text-dim lg:mb-5">
@@ -226,7 +226,7 @@ function Shell({ ui, covered }: { ui: UI; covered: boolean }) {
         <div key={view} className="animate-fade-in"><ViewBody /></div>
       </main>
 
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/10 bg-bg/85 backdrop-blur-md lg:hidden">
+      <nav className="safe-bottom safe-x fixed inset-x-0 bottom-0 z-30 border-t border-line/10 bg-bg/85 backdrop-blur-md lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5 items-center px-2 pt-1.5 short:pt-1">
           {VIEWS.slice(0, 2).map((v) => <TabButton key={v.id} v={v} active={view === v.id} onClick={() => setView(v.id)} badge={v.id === 'glance' ? d.queue.length : 0} />)}
           <div className="flex justify-center"><AddMenu onOpen={open} variant="fab" /></div>

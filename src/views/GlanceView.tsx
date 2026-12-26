@@ -29,7 +29,8 @@ function Stat({ label, value, sub, i }: { label: string; value: string; sub: str
     <div className="animate-rise rounded-xl border border-line/10 bg-bg/50 px-3.5 py-3" style={{ animationDelay: `${i * 50}ms` }}>
       <p className="label">{label}</p>
       <p className="num mt-1.5 text-[22px] font-semibold leading-none text-ink">{value}</p>
-      <p className="mt-1.5 truncate text-xs text-dim">{sub}</p>
+      {/* Four in a row on less than a wide screen leaves too little for one line. */}
+      <p className="mt-1.5 truncate text-xs text-dim sm:max-lg:whitespace-normal">{sub}</p>
     </div>
   )
 }

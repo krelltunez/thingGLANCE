@@ -105,9 +105,10 @@ export function ThingDetail({ thingId }: { thingId: string }) {
       : life.lifeEndReason === 'support' ? t('detail.headline.supportRunsOut', { when: relative(life.daysLeft) }) : t('detail.headline.dueForReplacement', { when: relative(life.daysLeft) })
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-40 flex justify-end pl-[env(safe-area-inset-left)]" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-[2px]" onClick={() => ui.openThing(null)} />
-      <aside className="relative flex h-full w-full max-w-[560px] animate-slide-in flex-col border-l border-line/15 bg-panel shadow-2xl">
+      {/* The drawer reaches the right edge and keeps its content clear of a bar there. */}
+      <aside className="relative flex h-full w-full max-w-[calc(560px_+_env(safe-area-inset-right))] pr-[env(safe-area-inset-right)] animate-slide-in flex-col border-l border-line/15 bg-panel shadow-2xl">
         <header className="safe-top flex items-center gap-2 border-b border-line/10 px-4 pb-3 short:safe-top-tight short:pb-1.5">
           <button type="button" className="icon-btn h-8 w-8" onClick={() => ui.openThing(null)} aria-label={t('common.close')}><X size={16} /></button>
           <span className="label flex-1 truncate pl-1">{categoryLabel(thing.category)}{thing.sample ? ` · ${t('common.sample')}` : ''}</span>

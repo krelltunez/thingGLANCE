@@ -24,9 +24,12 @@ const SCREENS = {
   'communicator-small': { width: 360, height: 427, top: 24, bottom: 48 },
   'flip-cover': { width: 393, height: 365, top: 24, bottom: 24 },
   'phone-landscape': { width: 844, height: 390, top: 0, bottom: 21 },
-  'duo-short': { width: 951, height: 368, top: 0, bottom: 21 },
-  'duo-outer': { width: 466, height: 678, top: 47, bottom: 34 },
-  'duo-inner': { width: 626, height: 890, top: 24, bottom: 24 },
+  // The Duo's are from Xcode's simulator. Its camera strip is on the side.
+  'duo-folded': { width: 466, height: 678, top: 0, right: 84, bottom: 34 },
+  'duo-folded-left': { width: 678, height: 466, top: 0, left: 84, bottom: 34 },
+  'duo-folded-right': { width: 678, height: 466, top: 0, right: 84, bottom: 34 },
+  'duo-open': { width: 951, height: 669, top: 0, right: 84, bottom: 34 },
+  'duo-open-upright': { width: 669, height: 951, top: 82, bottom: 34 },
   'phone': { width: 393, height: 852, top: 47, bottom: 34 },
 }
 const COVER = { width: 393, height: 852, top: 24, bottom: 24 }
@@ -48,7 +51,7 @@ async function open(screen, { welcomed = true } = {}) {
   const page = await context.newPage()
   page.setDefaultTimeout(15_000)
   const cdp = await context.newCDPSession(page)
-  const bars = ({ top, bottom }) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom } })
+  const bars = ({ top, bottom, left = 0, right = 0 }) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left, leftMax: left, right, rightMax: right } })
   await bars(screen)
   await page.goto(APP)
   // A fold: a new size, and nothing else happens to the page.
@@ -77,6 +80,25 @@ const settle = (page) => page.waitForTimeout(350)
 const dialog = (page) => page.getByRole('dialog').last()
 const scroller = (page) => dialog(page).locator('.overflow-y-auto').first()
 
+// What there is to read or press under a bar at either side, in the layer on
+// top. A strip that scrolls sideways is judged by the part of it that shows.
+const underBars = (page, { left = 0, right = 0 }) => page.evaluate(([from, to]) => {
+  const layers = [...document.querySelectorAll('[role=dialog]')]
+  const root = layers.at(-1) ?? document.body
+  const found = []
+  for (const el of root.querySelectorAll('button, a, input, select, textarea, h1, h2, p, label')) {
+    const r = el.getBoundingClientRect()
+    let [a, b] = [r.left, r.right]
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      if (getComputedStyle(up).overflowX === 'visible') continue
+      const c = up.getBoundingClientRect()
+      a = Math.max(a, c.left); b = Math.min(b, c.right)
+    }
+    if (r.height && b > a && (a < from - 1 || b > to + 1)) found.push(`${el.tagName} "${(el.getAttribute('aria-label') ?? el.textContent).slice(0, 30)}" ${Math.round(a)} to ${Math.round(b)}`)
+  }
+  return found
+}, [left, page.viewportSize().width - right])
+
 async function loadSamples(page) {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Data', exact: true }).click()
@@ -90,7 +112,13 @@ async function measure(name, screen) {
   const { height, top, bottom } = screen
   const floor = height - bottom
   const short = height <= 500
-  const shot = async (page, what) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${what}.png` }) }
+  const shot = async (page, what) => {
+    if (screen.left || screen.right) {
+      const under = await underBars(page, screen)
+      ok(`${what.replaceAll('-', ' ')}: nothing under the bar at the side`, under.length === 0, under.slice(0, 4).join('; '))
+    }
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${what}.png` })
+  }
 
   const first = await open(screen, { welcomed: false })
   const start = await box(first.page.getByRole('button', { name: /sample/i }).first())
@@ -111,6 +139,11 @@ async function measure(name, screen) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     ok(`${view} is no wider than the screen`, over <= 0, `${over}px`)
     await shot(page, view)
+    // Four tiles in a row from 640px: what is under each figure is still whole.
+    if (view === 'glance' && screen.width >= 640) {
+      const cut = await page.locator('main section').first().locator('p.truncate').evaluateAll((all) => all.filter((p) => p.scrollWidth > p.clientWidth).map((p) => p.textContent))
+      ok('the summary tiles cut nothing off', cut.length === 0, cut.join('; '))
+    }
   }
   const room = navTop - (await box(header)).bottom
   ok('the page has three fifths of the screen', room >= height * 0.6, `${room} of ${height}`)
@@ -141,6 +174,7 @@ async function measure(name, screen) {
   await toast.waitFor()
   const told = await box(toast)
   ok('a toast sits above the tabs', told.bottom <= navTop, `${show(told)} nav ${navTop}`)
+  await shot(page, 'toast')
 
   // The rest of the queue, faster than the toasts go away.
   for (let i = 1; i < rows; i++) { await page.keyboard.press('x'); await page.waitForTimeout(120) }
@@ -151,6 +185,7 @@ async function measure(name, screen) {
   await page.getByRole('button', { name: 'Add', exact: true }).locator('visible=true').click()
   const pick = await box(page.getByRole('button', { name: 'A thing', exact: true }))
   ok('the add menu is in sight', inside(pick, top, navTop), show(pick))
+  await shot(page, 'add-menu')
   await page.getByRole('button', { name: 'A plan', exact: true }).click()
 
   const form = async (what, submit) => {
@@ -190,6 +225,9 @@ async function measure(name, screen) {
   await end('a thing', dialog(page).getByRole('button', { name: 'Delete', exact: true }))
   await page.keyboard.press('?')
   await end('the shortcuts', dialog(page).locator('kbd').last())
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await settle(page)
+  await shot(page, 'settings')
   await close()
 }
 
@@ -252,14 +290,14 @@ async function fold() {
   await close()
 }
 
-// Side by side, three at a time.
+// Side by side, four at a time.
 const jobs = [fold, ...Object.entries(SCREENS).map(([name, screen]) => () => measure(name, screen))]
 const next = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     try { await job() } catch (e) { failed++; console.log('FAIL', String(e)) }
   }
 }
-await Promise.all([next(), next(), next()])
+await Promise.all([next(), next(), next(), next()])
 await browser.close()
 await server.close()
 console.log(failed ? `${failed} failed` : 'all passed')

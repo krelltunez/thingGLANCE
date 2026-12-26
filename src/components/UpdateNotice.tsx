@@ -22,7 +22,7 @@ export function UpdateNotice() {
     else { window.open(update.url, '_blank'); dismiss() }
   }
   return (
-    <div role="status" className="fixed bottom-4 right-4 z-[70] flex max-w-xs items-center gap-3 rounded-xl border border-line/15 bg-panel py-2.5 pl-4 pr-2 shadow-lg">
+    <div role="status" className="fixed bottom-4 right-[calc(env(safe-area-inset-right)_+_1rem)] z-[70] flex max-w-xs items-center gap-3 rounded-xl border border-line/15 bg-panel py-2.5 pl-4 pr-2 shadow-lg">
       <ArrowDownToLine size={16} className="shrink-0 text-accent" />
       <p className="min-w-0 flex-1 text-sm text-ink">{text}</p>
       <button type="button" className="btn-primary shrink-0 !px-3 !py-1.5 !text-xs" onClick={act}>{fromUpdater ? t('update.details') : t('update.download')}</button>

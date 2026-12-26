@@ -6,11 +6,12 @@ The hard screens are short, not narrow. A Clicks Communicator is as wide as any 
 | --- | --- |
 | Clicks Communicator | 360 to 393 x 427 to 465 |
 | Galaxy Z Flip 7, cover | 393 x 365 |
-| iPhone Duo, outer and inner | 466 x 678, 626 x 890, and as short as 368 in some poses |
+| iPhone Duo, folded | 466 x 678 upright, 678 x 466 on its side |
+| iPhone Duo, unfolded | 951 x 669, 669 x 951 upright |
 | Galaxy Z Fold 7, inner | 1092 x 984 |
 | Any phone on its side | 844 x 390 |
 
-These are estimates until a device is measured.
+The Duo's are from Xcode's simulator. The others are estimates until a device is measured.
 
 ## The `short:` variant
 
@@ -28,6 +29,14 @@ What it changes:
 - **The pages' subtitles** are left out, which lets the range or the sort sit beside the title.
 
 At every size, a panel that reaches the bottom of the screen ends with `safe-end`, so its last row can be scrolled clear of the system bar.
+
+## Bars on the sides
+
+The iPhone Duo keeps its camera, clock and Wi-Fi in a strip 84px wide down one side: the right one folded upright or unfolded, the left or the right one folded and turned. The page draws under it, but a tap there never arrives. A phone on its side has a notch there too.
+
+Whatever spans the screen (the header, the tabs, the page, a sheet's backdrop, the search, the toasts, the welcome) has `safe-x`, which adds the bar's width to its side padding. Its background still reaches the edge. Side padding of its own goes in `--gutter`, as in `safe-x [--gutter:1rem]`: a `px-*` beside it would set the same property.
+
+A thing's drawer is fixed to the right edge, so it is wider by the bar and pads its content.
 
 ## A fold
 

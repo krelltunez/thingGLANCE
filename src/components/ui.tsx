@@ -128,9 +128,9 @@ export function Sheet({ title, subtitle, onClose, children, footer, width = 'max
   const bodyRef = useRef<HTMLDivElement>(null)
   useKeepFocusInView(bodyRef)
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6 sm:short:p-2" role="dialog" aria-modal="true">
+    <div className="safe-x fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:pb-[calc(env(safe-area-inset-bottom)_+_var(--gutter))] sm:pt-[calc(env(safe-area-inset-top)_+_var(--gutter))] sm:[--gutter:1.5rem] sm:short:[--gutter:0.5rem]" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
-      <div className={cx('panel hud relative flex max-h-[min(92svh,calc(100svh_-_env(safe-area-inset-top)_-_8px))] w-full animate-slide-up flex-col rounded-b-none !bg-panel sm:max-h-[86svh] sm:short:max-h-[calc(100svh_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom)_-_16px)] sm:animate-pop sm:rounded-b-2xl', width, className)}>
+      <div className={cx('panel hud relative flex max-h-[min(92svh,calc(100svh_-_env(safe-area-inset-top)_-_8px))] w-full animate-slide-up flex-col rounded-b-none !bg-panel sm:max-h-[min(86svh,100%)] sm:short:max-h-full sm:animate-pop sm:rounded-b-2xl', width, className)}>
         <header className="flex items-start justify-between gap-4 border-b border-line/10 px-5 py-4 short:items-center short:py-2">
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold text-ink">{title}</h2>
@@ -153,7 +153,7 @@ export function Toasts() {
   const toasts = useToasts()
   return (
     // A short screen has room for the newest three; more would run off its top.
-    <div className="pointer-events-none fixed inset-x-0 short:[&>*:nth-last-child(n+4)]:hidden bottom-[calc(4.75rem_+_max(0.5rem,env(safe-area-inset-bottom)))] z-70 flex flex-col items-center gap-2 px-4 short:bottom-[calc(3.5rem_+_max(0.5rem,env(safe-area-inset-bottom)))] lg:bottom-6">
+    <div className="pointer-events-none safe-x [--gutter:1rem] fixed inset-x-0 short:[&>*:nth-last-child(n+4)]:hidden bottom-[calc(4.75rem_+_max(0.5rem,env(safe-area-inset-bottom)))] z-70 flex flex-col items-center gap-2 short:bottom-[calc(3.5rem_+_max(0.5rem,env(safe-area-inset-bottom)))] lg:bottom-6">
       {toasts.map((t) => (
         <div key={t.id} className="panel pointer-events-auto flex max-w-md animate-rise items-center gap-3 !bg-raised px-4 py-3 shadow-2xl">
           <span className={cx('h-2 w-2 shrink-0 rounded-full', TONES[t.tone ?? 'accent'].solid)} />

@@ -121,7 +121,7 @@ export function CommandPalette({ initialQuery = '' }: { initialQuery?: string })
 
   let lastGroup: CommandGroup | null = null
   return (
-    <div className="fixed inset-0 z-60 flex items-start justify-center px-4 pt-[12vh] short:pt-[calc(env(safe-area-inset-top)_+_8px)]" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-60 flex items-start justify-center safe-x [--gutter:1rem] pt-[12vh] short:pt-[calc(env(safe-area-inset-top)_+_8px)]" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-[2px]" onClick={ui.close} />
       <div className="panel hud relative w-full max-w-xl animate-pop overflow-hidden !bg-panel shadow-2xl">
         <div className="flex items-center gap-3 border-b border-line/10 px-4">
@@ -200,7 +200,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
     { id: 'shelfLife', icon: Telescope, title: t('overlays.welcome.shelfLife.title'), body: t('overlays.welcome.shelfLife.body') },
   ]
   return (
-    <div className="app-bg fixed inset-0 z-50 overflow-y-auto">
+    <div className="app-bg safe-x fixed inset-0 z-50 overflow-y-auto">
       <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-6 py-12 short:pb-[calc(env(safe-area-inset-bottom)_+_16px)] short:pt-[calc(env(safe-area-inset-top)_+_16px)]">
         <div className="animate-rise">
           <Wordmark className="text-4xl short:text-3xl sm:text-5xl sm:short:text-3xl" />

@@ -126,7 +126,11 @@
   .glow-accent { box-shadow: 0 0 18px -2px rgb(var(--accent) / 0.55); }
   .text-glow { text-shadow: 0 0 22px rgb(var(--accent) / 0.45); }
   .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+  .safe-top-tight { padding-top: max(0.25rem, env(safe-area-inset-top)); }
   .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+  /* The end of a scroller that reaches the bottom of the screen, so its last
+     row can be scrolled clear of the system's own bar. */
+  .safe-end { padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem)); }
 }
 
 /* Staggered entrance for lists: set --i on each child. */

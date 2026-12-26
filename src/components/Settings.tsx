@@ -838,7 +838,7 @@ export function Settings({ section }: { section?: SettingsSection }) {
     // One size whatever the section holds, so switching sections never moves
     // the panel. A long section scrolls inside it.
     <Sheet title={t('settings.title')} onClose={ui.close} width="max-w-3xl" className="h-[92svh] sm:h-[660px]">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-5 short:gap-3 sm:flex-row sm:items-start">
         <nav className="scrollbar-none -mx-5 flex shrink-0 gap-1 overflow-x-auto px-5 sm:sticky sm:top-0 sm:mx-0 sm:w-44 sm:flex-col sm:px-0">
           {SECTIONS.map((s) => (
             <button key={s.id} type="button" onClick={() => setTab(s.id)}

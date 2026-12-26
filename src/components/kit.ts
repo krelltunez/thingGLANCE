@@ -1,7 +1,7 @@
 // Non-component helpers for the component kit. Kept apart from ui.tsx so that
 // file exports components only, which is what React fast refresh needs.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import type { Severity } from '@/core/types'
 import { VERDICTS, type Verdict } from '@/core/health'
 
@@ -54,6 +54,22 @@ export function useEscape(onClose: () => void): void {
     escStack.push(fn)
     return () => { const i = escStack.indexOf(fn); if (i >= 0) escStack.splice(i, 1) }
   }, [])
+}
+
+// A form's scroller that changes size (a fold, a turn, the on-screen keyboard)
+// keeps its scroll offset while everything in it moves, so the field being
+// typed in can end up out of sight. Put it back whenever that happens.
+export function useKeepFocusInView(ref: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const box = ref.current
+    if (!box) return
+    const seen = new ResizeObserver(() => {
+      const el = document.activeElement
+      if (el instanceof HTMLElement && el !== box && box.contains(el)) el.scrollIntoView({ block: 'nearest' })
+    })
+    seen.observe(box)
+    return () => seen.disconnect()
+  }, [ref])
 }
 
 // Parses a money / number field; '' -> undefined.

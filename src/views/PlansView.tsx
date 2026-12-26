@@ -124,7 +124,7 @@ export function PlansView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-ink">{t('plans.title')}</h1>
-          <p className="text-sm text-dim">{t('plans.subtitle')}</p>
+          <p className="text-sm text-dim short:hidden">{t('plans.subtitle')}</p>
         </div>
       </div>
 

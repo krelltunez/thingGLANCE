@@ -115,7 +115,7 @@ export function ThingsView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-ink">{t('things.title')}</h1>
-          <p className="text-sm text-dim">{t('things.subtitle', { counts: summary })}</p>
+          <p className="text-sm text-dim short:hidden">{t('things.subtitle', { counts: summary })}</p>
         </div>
         <div className="flex items-center gap-2">
           <select className="input h-9 w-auto pr-8 text-[13px]" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('things.sort.label')}>

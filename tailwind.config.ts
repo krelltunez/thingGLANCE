@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import plugin from 'tailwindcss/plugin'
 
 // Every colour is a CSS variable (src/index.css) so light and dark are one set
 // of class names. The sky accent is thingGLANCE's family colour (dayGLANCE
@@ -50,5 +51,12 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // `short:` is a viewport with little height: a Clicks Communicator, a flip
+    // phone's cover, any phone on its side (docs/viewports.md). A variant and
+    // not a screen, because a raw query among the screens switches off
+    // Tailwind's max-* variants. It sorts before the width variants, so where
+    // the two set the same property it takes `sm:short:` to win.
+    plugin(({ addVariant }) => addVariant('short', '@media (max-height: 500px)')),
+  ],
 } satisfies Config

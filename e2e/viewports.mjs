@@ -139,6 +139,11 @@ async function measure(name, screen) {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     ok(`${view} is no wider than the screen`, over <= 0, `${over}px`)
     await shot(page, view)
+    // Four tiles in a row from 640px: what is under each figure is still whole.
+    if (view === 'glance' && screen.width >= 640) {
+      const cut = await page.locator('main section').first().locator('p.truncate').evaluateAll((all) => all.filter((p) => p.scrollWidth > p.clientWidth).map((p) => p.textContent))
+      ok('the summary tiles cut nothing off', cut.length === 0, cut.join('; '))
+    }
   }
   const room = navTop - (await box(header)).bottom
   ok('the page has three fifths of the screen', room >= height * 0.6, `${room} of ${height}`)
